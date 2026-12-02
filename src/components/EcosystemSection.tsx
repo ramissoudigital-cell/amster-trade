@@ -1,0 +1,409 @@
+import { useState } from 'react'
+import type { FeatureSlug } from '../data/featureCatalog'
+import { ArrowUpRightIcon } from './Icons'
+import { Eyebrow, LineReveal, PillButton, Reveal } from './Primitives'
+
+type EcosystemTabId = 'ai' | 'charts' | 'companion' | 'security'
+
+interface BentoCardItem {
+  code: string
+  slug?: FeatureSlug
+  badge: string
+  title: string
+  desc: string
+  highlights: string[]
+  dark?: boolean
+}
+
+const TAB_DEFAULT_SLUG: Record<EcosystemTabId, FeatureSlug> = {
+  ai: 'ai-quant-suite',
+  charts: 'terminal-34-styles',
+  companion: 'jardel-3d-guides',
+  security: 'security-11-settings',
+}
+
+const ECOSYSTEM_TABS: {
+  id: EcosystemTabId
+  label: string
+  shortLabel: string
+  headline: string
+  subtitle: string
+  cards: BentoCardItem[]
+}[] = [
+  {
+    id: 'ai',
+    label: 'Suite 10 Outils IA & Quant',
+    shortLabel: '10 Outils IA',
+    headline: '10 moteurs d’analyse IA & quantitatifs embarqués',
+    subtitle:
+      'Anticipez la volatilité, testez vos stratégies sur historique et visualisez les poches de liquidité institutionnelles sans engager de capital réel.',
+    cards: [
+      {
+        code: 'IA · 01',
+        badge: 'Prévision & Trajectoire',
+        title: 'Analyse IA & IA Prédictive',
+        desc: 'Prévisions multi-horizons avec jauge de risque, rendement estimé, niveaux Support / Pivot / Résistance et projection probabiliste des prix.',
+        highlights: ['Scénarios Haussier / Baissier', 'Trajectoire probabiliste', 'Niveaux S / P / R'],
+        dark: true,
+      },
+      {
+        code: 'IA · 02',
+        badge: 'Détection Automatique',
+        title: 'Signaux IA, Auto-Scanner & Screener',
+        desc: 'Détection d’opportunités d’entrée avec TP/SL suggérés, balayage automatique des cassures/divergences et filtrage RSI, tendance, volatilité et volume.',
+        highlights: ['Signaux TP / SL auto', 'Cassures & divergences', 'Screener multi-critères'],
+      },
+      {
+        code: 'IA · 03',
+        badge: 'Simulation Historique',
+        title: 'Backtesting IA & Courbe d’Équité',
+        desc: 'Évaluez objectivement vos stratégies sur données historiques complètes avec calcul instantané du taux de réussite (Winrate %) et de la courbe d’équité.',
+        highlights: ['Courbe d’équité', 'Winrate % précis', 'Validation sans risque'],
+      },
+      {
+        code: 'IA · 04',
+        badge: 'Flux Institutionnels',
+        title: 'Heatmap de Liquidation & Dark Pool',
+        desc: 'Visualisez les zones de concentration des liquidations à effet de levier et repérez les blocs d’ordres cachés simulés sur le carnet institutionnel.',
+        highlights: ['Zones de liquidation', 'Simulateur Dark Pool', 'Blocs d’ordres'],
+        dark: true,
+      },
+      {
+        code: 'IA · 05',
+        badge: 'Gestion des Chocs',
+        title: 'Simulateur What-If & Stress Test',
+        desc: 'Simulez l’impact de chocs macroéconomiques ou de fortes variations sur votre portefeuille virtuel de 10 000 $ avant de prendre position.',
+        highlights: ['Scénarios What-If', 'Stress Test portefeuille', 'Ratio Risque / Rendement'],
+      },
+      {
+        code: 'IA · 06',
+        badge: 'Corrélation & Veille',
+        title: 'Matrice de Corrélation & Alertes Prix',
+        desc: 'Comparez plusieurs actifs simultanément pour éviter la surexposition et programmez des alertes intelligentes sur seuils de prix.',
+        highlights: ['Matrice multi-actifs', 'Comparaison directe', 'Alertes instantanées'],
+      },
+    ],
+  },
+  {
+    id: 'charts',
+    label: 'Terminal Pro & 34 Graphiques',
+    shortLabel: 'Terminal Pro',
+    headline: 'Un terminal graphique institutionnel à 60 FPS',
+    subtitle:
+      'Flux temps réel WebSocket + simulateur multi-actifs sur 9 unités de temps (1m à 1M), de 2 à 8 graphiques synchronisés et mode Bar Replay.',
+    cards: [
+      {
+        code: 'PRO · 01',
+        badge: '9 Timeframes (1m → 1M)',
+        title: '34 Styles de Visualisation Graphique',
+        desc: 'Bougies japonaises, Heikin Ashi, Renko, Kagi, Point & Figure, Line Break, Smart Money Concepts (SMC), SuperTrend AI, Ichimoku, Radar Baleines et Killzones.',
+        highlights: ['SMC & SuperTrend AI', 'Radar Baleines & Killzones', 'Bougies, Renko, Kagi'],
+        dark: true,
+      },
+      {
+        code: 'PRO · 02',
+        badge: 'Orderflow & Volume',
+        title: 'Volume Profile HD, Footprint & CVD',
+        desc: 'Analysez la microstructure du marché avec la Heatmap de liquidité, les graphiques Footprint, le Cumulative Volume Delta (CVD) et 12 profils de volume.',
+        highlights: ['Volume Profile HD', 'Footprint & CVD', 'Heatmap de liquidité'],
+      },
+      {
+        code: 'PRO · 03',
+        badge: '100+ Outils Techniques',
+        title: 'Bibliothèque Technique & Overlays',
+        desc: 'Plus de 100 indicateurs, 23 stratégies préconfigurées, 46 motifs chartistes et chandeliers automatiques, ainsi qu’un créateur d’overlays personnalisés.',
+        highlights: ['23 stratégies prêtes', '46 motifs chartistes', 'Overlay Creator'],
+      },
+      {
+        code: 'PRO · 04',
+        badge: 'Précision Géométrique',
+        title: 'Suite Complète Fibonacci, Gann & Calques',
+        desc: 'Tendances, canaux, Fourches de Schiff, retracements/arcs/spirales de Fibonacci, éventails et grilles de Gann, formes éditables et gestionnaire de calques.',
+        highlights: ['Fibonacci & Gann complets', 'Fourches de Schiff', 'Gestionnaire de calques'],
+      },
+      {
+        code: 'PRO · 05',
+        badge: 'Entraînement Intensif',
+        title: 'Multi-Graphiques (2 à 8) & Bar Replay',
+        desc: 'Synchronisez jusqu’à 8 graphiques sur un seul écran et rejouez l’historique bougie par bougie à vitesse réglable pour perfectionner votre timing.',
+        highlights: ['2 à 8 vues synchronisées', 'Bar Replay vitesse variable', '9 unités de temps'],
+        dark: true,
+      },
+      {
+        code: 'PRO · 06',
+        slug: 'orders-long-short',
+        badge: 'Exécution Continue',
+        title: 'Ordres Long / Short (0x–100x) & PnL',
+        desc: 'Ordres Marché ou Limite en USD, USDT et EUR, TP/SL automatiques ou manuels, surveillance continue en arrière-plan et carte de trade à partager.',
+        highlights: ['Levier 0x à 100x', 'TP / SL & Liquidations auto', 'Carte ShareTrade'],
+      },
+    ],
+  },
+  {
+    id: 'companion',
+    label: 'Jardel 3D, Carte & Guides',
+    shortLabel: 'Jardel 3D & Carte',
+    headline: 'Apprentissage guidé par l’assistant 3D « Jardel »',
+    subtitle:
+      'Un compagnon 3D vocal conscient de votre écran, un moteur de tutoriels interactifs 60 FPS et un système complet de progression Trader.',
+    cards: [
+      {
+        code: 'EDU · 01',
+        badge: 'Assistant Vocal & 3D',
+        title: 'Compagnon 3D Flottant « Jardel »',
+        desc: 'Robot 3D interactif conscient de la page et de l’actif consulté : répond par bulle contextuelle, chat complet ou synthèse vocale.',
+        highlights: ['Conscience contextuelle', 'Synthèse vocale intégrée', 'Chat pédagogique'],
+        dark: true,
+      },
+      {
+        code: 'EDU · 02',
+        badge: 'Omniscience Financière',
+        title: 'Encyclopédie Intégrée en Temps Réel',
+        desc: 'Chaque indicateur, style de graphique, ordre ou jauge de risque est expliqué instantanément par Jardel sans quitter votre graphique.',
+        highlights: ['Glossaire interactif', 'Explication par outil', 'Zéro jargon opaque'],
+      },
+      {
+        code: 'EDU · 03',
+        badge: 'Moteur 60 FPS',
+        title: 'Guides Interactifs & Main 3D Animée',
+        desc: 'Découpe lumineuse Spotlight, main 3D reproduisant les gestes à l’écran et Hub centralisé pour relancer le guide de chaque page à tout moment.',
+        highlights: ['Découpe Spotlight', 'Main 3D gestuelle', 'Hub de guides par écran'],
+      },
+      {
+        code: 'EDU · 04',
+        slug: 'amster-card-rewards',
+        badge: 'Holographique 3D',
+        title: 'Ma AMSter-Carte Virtuelle Évolutive',
+        desc: 'Carte virtuelle 3D interactive à effet holographique (HoloMosaic) qui évolue visuellement au fil de la progression de votre portefeuille simulé.',
+        highlights: ['Rendu 3D ReflectiveCard', 'Paliers Standard / Pro / Inst.', 'Évolution dynamique'],
+        dark: true,
+      },
+      {
+        code: 'EDU · 05',
+        slug: 'amster-card-rewards',
+        badge: 'Gamification & Défis',
+        title: 'Profil Trader, Winrate & Trophées XP',
+        desc: 'Suivez votre niveau de trader, votre taux de réussite, relevez des défis pédagogiques, débloquez des badges XP et partagez votre carte de profil.',
+        highlights: ['Suivi Winrate % & XP', 'Défis & Trophées', 'Parrainage personnalisé'],
+      },
+      {
+        code: 'EDU · 06',
+        slug: 'explorer-live-news',
+        badge: 'Veille de Marché',
+        title: 'Actualités Financières en Direct',
+        desc: 'Agrégateur temps réel Crypto, Bourse, Forex, Macroéconomie et IA avec recherche par ticker, favoris Read Later et lecteur d’article complet.',
+        highlights: ['Crypto • Bourse • Forex • IA', 'Liste Read Later', 'Lecteur intégré'],
+      },
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Sécurité, Cloud & 11 Paramètres',
+    shortLabel: 'Sécurité & Cloud',
+    headline: 'Architecture sécurisée & contrôle total sur 11 modules',
+    subtitle:
+      'Synchronisation cloud temps réel, verrouillage PIN & biométrique, capital démo rechargeable de 10 000 $ et transparence RGPD intégrale.',
+    cards: [
+      {
+        code: 'SEC · 01',
+        badge: 'Démarrage & Cloud',
+        title: 'VaultSplash, Auth & Sync Temps Réel',
+        desc: 'Écran d’introduction animé et coffre-fort interactif VaultSplash, connexion e-mail ou Google et synchronisation cloud instantanée Firestore.',
+        highlights: ['Coffre-fort VaultSplash', 'Google & Email Auth', 'Sync Cloud temps réel'],
+        dark: true,
+      },
+      {
+        code: 'SEC · 02',
+        badge: 'Protection Locale',
+        title: 'Verrouillage Code PIN, 2FA & Biométrie',
+        desc: 'Protection de l’application par code PIN à 4 chiffres, déverrouillage biométrique simulé, double authentification et récupération sécurisée du PIN.',
+        highlights: ['Code PIN 4 chiffres', 'Accès biométrique', 'Récupération sécurisée'],
+      },
+      {
+        code: 'SEC · 03',
+        slug: 'wallet-10k-card',
+        badge: 'Portefeuille Démo',
+        title: 'Capital 10 000 $ Rechargeable & Exports',
+        desc: 'Rechargez instantanément votre solde s’il passe sous 10 000 $, réinitialisez le compte en un clic et exportez vos transactions en CSV ou JSON.',
+        highlights: ['Recharge auto < 10 000 $', 'Reset 10 000 $ en 1 clic', 'Exports CSV & JSON'],
+      },
+      {
+        code: 'SEC · 04',
+        badge: 'Personnalisation',
+        title: 'Thèmes, 5 Devises & Alertes Granulaires',
+        desc: 'Bascule instantanée Mode Clair / Sombre / Système, affichage multidevises (USD, EUR, GBP, CHF, XOF), fuseau horaire et alertes push/sonores sur mesure.',
+        highlights: ['Clair • Sombre • Système', 'USD, EUR, GBP, CHF, XOF', 'Notifications sur mesure'],
+      },
+      {
+        code: 'SEC · 05',
+        badge: 'Support Technique',
+        title: 'Assistance IA & Tickets Support AT-XXXX',
+        desc: 'Diagnostic guidé intelligent, FAQ interactive et création/suivi de tickets techniques numérotés (AT-XXXX) avec rapport de diagnostic automatique.',
+        highlights: ['Diagnostic IA guidé', 'Suivi tickets AT-XXXX', 'FAQ & Lanceur de guides'],
+        dark: true,
+      },
+      {
+        code: 'SEC · 06',
+        badge: 'Conformité & Droits',
+        title: 'Confidentialité (14 Art.) & CGU (.txt)',
+        desc: '14 articles de confidentialité, gestion du cache local, export JSON des données personnelles et contrat complet en 8 articles téléchargeable en .txt.',
+        highlights: ['14 articles RGPD', 'Contrat 8 articles (.txt)', 'Zéro donnée bancaire'],
+      },
+    ],
+  },
+]
+
+export function EcosystemSection({
+  ready,
+  onOpenFeature,
+}: {
+  ready: boolean
+  onOpenFeature: (slug: FeatureSlug) => void
+}) {
+  const [activeTab, setActiveTab] = useState<EcosystemTabId>('ai')
+  const current = ECOSYSTEM_TABS.find((t) => t.id === activeTab) ?? ECOSYSTEM_TABS[0]
+  const tabSlug = TAB_DEFAULT_SLUG[activeTab]
+
+  return (
+    <section id="ecosystem" className="bg-surface py-16 sm:py-24 lg:py-30">
+      <div className="shell px-4 sm:px-8">
+        {/* Header + Action */}
+        <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+          <div>
+            <Reveal ready={ready} y={12}>
+              <Eyebrow bordered>Architecture Complète · 11 Modules Intégrés</Eyebrow>
+            </Reveal>
+            <LineReveal
+              as="h2"
+              ready={ready}
+              delay={100}
+              text="Tout l'écosystème AMSter-Trade, module par module."
+              className="mt-4 max-w-[22ch] text-3xl font-semibold leading-[1.08] tracking-[-0.025em] text-[#111111] sm:text-5xl"
+            />
+          </div>
+
+          <Reveal ready={ready} y={12} delay={180}>
+            <PillButton variant="dark" withArrow arrow="up-right" onClick={() => onOpenFeature(tabSlug)}>
+              Voir le détail du module
+            </PillButton>
+          </Reveal>
+        </div>
+
+        {/* Interactive Module Category Tabs (horizontally scrollable on mobile) */}
+        <div
+          role="tablist"
+          aria-label="Modules de la plateforme AMSter-Trade"
+          className="mt-8 flex items-center gap-2 overflow-x-auto pb-2 sm:mt-10 sm:flex-wrap sm:overflow-visible sm:pb-0"
+        >
+          {ECOSYSTEM_TABS.map((tab) => {
+            const isSelected = tab.id === activeTab
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-3 sm:text-sm ${
+                  isSelected
+                    ? 'bg-ink text-white shadow-[0_10px_24px_rgba(10,10,10,0.16)]'
+                    : 'border border-[#d8e7f5] bg-white text-[#111111]/72 hover:border-accent hover:text-[#111111]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full ${isSelected ? 'bg-accent' : 'bg-[#cbd5e1]'}`}
+                  />
+                  <span className="sm:hidden">{tab.shortLabel}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Active Category Subheader */}
+        <div className="mt-7 flex flex-col gap-1.5 sm:mt-9">
+          <h3 className="text-xl font-bold tracking-[-0.02em] text-[#111111] sm:text-2xl">{current.headline}</h3>
+          <p className="max-w-3xl text-xs leading-relaxed text-muted sm:text-sm">{current.subtitle}</p>
+        </div>
+
+        {/* 6-Card Clickable Bento Grid (Blanc, Noir & Bleu clair) */}
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          {current.cards.map((card) => {
+            const cardSlug = card.slug ?? tabSlug
+            return (
+              <a
+                key={card.code}
+                href={`#/detail/${cardSlug}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  onOpenFeature(cardSlug)
+                }}
+                className={`group flex flex-col justify-between gap-5 rounded-[1.5rem] p-5 transition-all duration-300 hover:-translate-y-1 sm:p-7 ${
+                  card.dark
+                    ? 'border border-white/10 bg-ink text-white shadow-[0_16px_38px_rgba(3,7,18,0.14)] hover:border-accent/55'
+                    : 'border border-[#dce9f5] bg-white text-[#111111] shadow-[0_10px_30px_rgba(15,23,42,0.04)] hover:border-accent'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      className={`font-mono text-[11px] font-bold tracking-wider ${
+                        card.dark ? 'text-accent' : 'text-accent-deep'
+                      }`}
+                    >
+                      {card.code}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
+                        card.dark
+                          ? 'border border-white/15 bg-white/[0.06] text-accent-soft'
+                          : 'border border-[#dfeefb] bg-[#f2f8fd] text-[#0284c7]'
+                      }`}
+                    >
+                      <span>{card.badge}</span>
+                      <ArrowUpRightIcon className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </div>
+
+                  <h4
+                    className={`mt-4 text-lg font-bold tracking-[-0.015em] sm:text-xl ${
+                      card.dark ? 'text-white' : 'text-[#0a0a0a]'
+                    }`}
+                  >
+                    {card.title}
+                  </h4>
+
+                  <p
+                    className={`mt-2.5 text-xs leading-relaxed sm:text-sm ${
+                      card.dark ? 'text-white/65' : 'text-[#111111]/68'
+                    }`}
+                  >
+                    {card.desc}
+                  </p>
+                </div>
+
+                <ul className="flex flex-wrap gap-1.5 pt-1">
+                  {card.highlights.map((h) => (
+                    <li
+                      key={h}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                        card.dark
+                          ? 'border border-white/15 bg-white/[0.04] text-white/85'
+                          : 'border border-[#e2ecf5] bg-surface text-[#111111]/80'
+                      }`}
+                    >
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </a>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
