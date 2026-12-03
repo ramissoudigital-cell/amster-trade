@@ -288,8 +288,8 @@ export function Hero({
           </Reveal>
         </div>
 
-        {/* Centered 3D Sculpture: Dedicated unobstructed stage on mobile/tablet, full-bleed center overlay on desktop */}
-        <div className="order-2 w-full lg:order-none lg:contents">
+        {/* Centered 3D Sculpture: Enlarged full-width stage on mobile/tablet, full-bleed center overlay on desktop */}
+        <div className="order-2 -mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full lg:order-none lg:contents">
           <HeroScene3D ready={ready} active={active} heroRef={heroRef} />
         </div>
 

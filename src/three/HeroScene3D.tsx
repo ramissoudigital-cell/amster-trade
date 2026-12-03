@@ -817,12 +817,18 @@ export function HeroScene3D({
       const dist = camera.position.length()
       const vHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * dist
       const vWidth = vHeight * camera.aspect
-      const isMobileFlow = window.innerWidth < 1024
+      const vw = window.innerWidth
+      const isPhone = vw < 640
+      const isMobileFlow = vw < 1024
 
-      if (isMobileFlow) {
+      if (isPhone) {
         baseX = 0
-        baseY = -0.22
-        baseScale = Math.min(0.84, vWidth / 6.1)
+        baseY = -0.3
+        baseScale = Math.min(1.14, vWidth / 6.25)
+      } else if (isMobileFlow) {
+        baseX = 0
+        baseY = -0.26
+        baseScale = Math.min(1.06, vWidth / 6.35)
       } else {
         baseX = vWidth * 0.02
         baseY = -0.15
@@ -992,7 +998,7 @@ export function HeroScene3D({
   return (
     <div
       ref={stageRef}
-      className="pointer-events-none relative z-[2] mx-auto h-[21rem] w-full sm:h-[25rem] lg:absolute lg:inset-0 lg:h-full"
+      className="pointer-events-none relative z-[2] mx-auto h-[25.5rem] w-full mask-[linear-gradient(to_bottom,#000_86%,transparent_100%)] sm:h-[29rem] lg:absolute lg:inset-0 lg:h-full lg:mask-none"
     >
       <canvas ref={canvasRef} aria-hidden="true" className="block h-full w-full" />
     </div>
