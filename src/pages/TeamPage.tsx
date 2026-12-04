@@ -23,9 +23,9 @@ const TEAM_MEMBERS = [
     idLabel: 'AMSter-Trade ID',
     idValue: '0002 • SZ • EXEC',
     theme: 'light' as const,
-    tint: '#FCCACA',
-    statusColor: '#dc2626',
-    accentBar: '#ef4444',
+    tint: '#C8F2DC',
+    statusColor: '#059669',
+    accentBar: '#10b981',
     bio: "Assure la présidence exécutive, la gouvernance stratégique et la coordination globale d'AMSter-Trade pour garantir l'excellence de l'organisation.",
   },
   {
