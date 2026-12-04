@@ -73,7 +73,7 @@ const MISSION_POINTS = [
 
 export function TeamPage({ onBackHome }: { onBackHome: () => void }) {
   return (
-    <section aria-label="Équipe AMSter-Trade" className="bg-white pb-16 sm:pb-24">
+    <section aria-label="Leadership AMSter-Trade" className="bg-white pb-16 sm:pb-24">
       {/* Solo Hero — Identical to Politique de Confidentialité (.solo-cyclorama) */}
       <div className="solo-cyclorama rounded-b-[1.5rem] pt-22 pb-12 sm:rounded-b-card sm:pt-34 sm:pb-22">
         <div className="shell flex flex-col items-start gap-4 px-4 sm:gap-5 sm:px-8">
@@ -85,14 +85,14 @@ export function TeamPage({ onBackHome }: { onBackHome: () => void }) {
             <span aria-hidden="true">←</span> Retour à l&apos;accueil
           </button>
 
-          <Eyebrow live>L&apos;Équipe AMSter-Trade · Direction &amp; Gouvernance</Eyebrow>
+          <Eyebrow live>Leadership AMSter-Trade · Direction &amp; Gouvernance</Eyebrow>
 
           <h1 className="max-w-[20ch] text-[1.95rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#111111] sm:text-5xl lg:text-[4.1rem]">
             Les dirigeants derrière le simulateur AMSter-Trade.
           </h1>
 
           <p className="max-w-3xl text-sm leading-relaxed text-[#111111]/72 sm:text-lg">
-            Découvrez l&apos;équipe dirigeante qui pilote la vision, les opérations et l&apos;excellence pédagogique
+            Découvrez le leadership qui pilote la vision, les opérations et l&apos;excellence pédagogique
             d&apos;AMSter-Trade : permettre à chacun de maîtriser les marchés financiers dans un environnement 100 %
             virtuel, clair et sans aucun risque financier.
           </p>
@@ -116,7 +116,7 @@ export function TeamPage({ onBackHome }: { onBackHome: () => void }) {
         <div className="mb-8 flex flex-col items-start gap-3 sm:mb-12">
           <Eyebrow bordered>Direction &amp; Leadership</Eyebrow>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] text-[#111111] sm:text-5xl">
-            Notre Équipe Dirigeante
+            Notre Leadership
           </h2>
         </div>
 

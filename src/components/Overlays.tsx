@@ -16,7 +16,7 @@ const NAV_OVERLAY_ITEMS: {
   target?: string
 }[] = [
   { idx: '01', label: 'Accueil', route: 'home' },
-  { idx: '02', label: 'Équipe', route: 'team' },
+  { idx: '02', label: 'Leadership', route: 'team' },
   { idx: '03', label: 'Abonnement', route: 'pricing' },
   { idx: '04', label: 'Plateforme', target: 'about' },
   { idx: '05', label: "Conditions d'utilisation", route: 'terms' },

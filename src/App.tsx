@@ -39,7 +39,7 @@ function getTransitionLabel(nextPage: PageRoute, nextSlug: FeatureSlug): string 
     case 'home':
       return 'Accueil • AMSter-Trade'
     case 'team':
-      return 'Équipe Dirigeante'
+      return 'Leadership • AMSter-Trade'
     case 'pricing':
       return 'Abonnements AMSter+'
     case 'terms':
@@ -61,7 +61,9 @@ function parseStateFromHash(): { page: PageRoute; slug: FeatureSlug } {
       slug: isValidFeatureSlug(raw) ? raw : 'simulator-overview',
     }
   }
-  if (h === '#/team' || h === '#team') return { page: 'team', slug: 'simulator-overview' }
+  if (h === '#/leadership' || h === '#leadership' || h === '#/team' || h === '#team') {
+    return { page: 'team', slug: 'simulator-overview' }
+  }
   if (h === '#/privacy' || h === '#privacy') return { page: 'privacy', slug: 'simulator-overview' }
   if (h === '#/abonnement' || h === '#abonnement' || h === '#/pricing' || h === '#pricing') {
     return { page: 'pricing', slug: 'simulator-overview' }
@@ -209,7 +211,7 @@ export default function App() {
     if (page === 'detail') {
       document.title = `${FEATURE_CATALOG[featureSlug].title} — AMSter-Trade`
     } else if (page === 'team') {
-      document.title = 'Équipe — AMSter-Trade | Simulateur de Trading Virtuel'
+      document.title = 'Leadership — AMSter-Trade | Simulateur de Trading Virtuel'
     } else if (page === 'privacy') {
       document.title = 'Politique de Confidentialité — AMSter-Trade (14 Articles)'
     } else if (page === 'pricing') {
@@ -226,11 +228,13 @@ export default function App() {
       const targetHash =
         next === 'home'
           ? '#/'
-          : next === 'pricing'
-            ? '#/abonnement'
-            : next === 'terms'
-              ? '#/conditions'
-              : `#/${next}`
+          : next === 'team'
+            ? '#/leadership'
+            : next === 'pricing'
+              ? '#/abonnement'
+              : next === 'terms'
+                ? '#/conditions'
+                : `#/${next}`
       performRouteTransition(next, currentRef.current.slug, {
         targetHash,
         pushHistory: true,

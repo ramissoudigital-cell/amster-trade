@@ -85,14 +85,14 @@ export function LaserFlowFooterShowcase({
               Abonnements →
             </a>
             <a
-              href="#/team"
+              href="#/leadership"
               onClick={(e) => {
                 e.preventDefault()
                 onNavigatePage('team')
               }}
               className="transition hover:text-accent"
             >
-              Équipe →
+              Leadership →
             </a>
             <a
               href="#/conditions"
@@ -200,13 +200,13 @@ export function Footer({
                 </li>
                 <li>
                   <AnimatedLink
-                    href="#/team"
+                    href="#/leadership"
                     onClick={(e) => {
                       e.preventDefault()
                       onNavigatePage('team')
                     }}
                   >
-                    Notre Équipe
+                    Leadership
                   </AnimatedLink>
                 </li>
                 <li>
@@ -318,13 +318,13 @@ export function Footer({
               </AnimatedLink>
               <AnimatedLink
                 legal
-                href="#/team"
+                href="#/leadership"
                 onClick={(e) => {
                   e.preventDefault()
                   onNavigatePage('team')
                 }}
               >
-                Équipe
+                Leadership
               </AnimatedLink>
             </div>
           </div>

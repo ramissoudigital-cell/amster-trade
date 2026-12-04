@@ -136,7 +136,7 @@ export function Header({
               </li>
               <li>
                 <NavHoverButton dark={isDark} active={activePage === 'team'} onClick={() => onNavigatePage('team')}>
-                  Équipe
+                  Leadership
                 </NavHoverButton>
               </li>
               <li>
