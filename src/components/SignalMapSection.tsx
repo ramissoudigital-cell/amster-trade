@@ -160,21 +160,22 @@ interface CityHub {
   lon: number
   lat: number
   labelOffset: [number, number]
+  mobileLabel?: boolean
 }
 
 const CITY_HUBS: readonly CityHub[] = [
-  { id: 'ams', name: 'Amsterdam', market: 'Euronext • AMS', lon: 4.9, lat: 52.4, labelOffset: [0, -14] },
-  { id: 'nyc', name: 'New York', market: 'NYSE • NASDAQ', lon: -74.0, lat: 40.7, labelOffset: [-10, 16] },
-  { id: 'lon', name: 'Londres', market: 'LSE • Forex', lon: -0.1, lat: 51.5, labelOffset: [-34, -2] },
-  { id: 'zrh', name: 'Zurich', market: 'SIX • XAU/CHF', lon: 8.5, lat: 47.4, labelOffset: [26, 13] },
-  { id: 'abj', name: 'Abidjan', market: 'BRVM • XOF', lon: -4.0, lat: 5.3, labelOffset: [0, 17] },
-  { id: 'gru', name: 'São Paulo', market: 'B3 • LATAM', lon: -46.6, lat: -23.5, labelOffset: [0, 17] },
-  { id: 'dxb', name: 'Dubaï', market: 'DFM • MENA', lon: 55.3, lat: 25.2, labelOffset: [0, 16] },
-  { id: 'sin', name: 'Singapour', market: 'SGX • Crypto', lon: 103.8, lat: 1.3, labelOffset: [0, 17] },
-  { id: 'hkg', name: 'Hong Kong', market: 'HKEX • Asie', lon: 114.2, lat: 22.3, labelOffset: [-6, -13] },
-  { id: 'tyo', name: 'Tokyo', market: 'TSE • USD/JPY', lon: 139.7, lat: 35.7, labelOffset: [16, -12] },
-  { id: 'syd', name: 'Sydney', market: 'ASX • AUD', lon: 151.2, lat: -33.9, labelOffset: [0, 16] },
-  { id: 'sfo', name: 'San Francisco', market: 'Tech • IA', lon: -122.4, lat: 37.8, labelOffset: [-10, 16] },
+  { id: 'ams', name: 'Amsterdam', market: 'Euronext • AMS', lon: 4.9, lat: 52.4, labelOffset: [0, -15], mobileLabel: true },
+  { id: 'nyc', name: 'New York', market: 'NYSE • NASDAQ', lon: -74.0, lat: 40.7, labelOffset: [-6, 17], mobileLabel: true },
+  { id: 'lon', name: 'Londres', market: 'LSE • Forex', lon: -0.1, lat: 51.5, labelOffset: [-34, -2], mobileLabel: false },
+  { id: 'zrh', name: 'Zurich', market: 'SIX • XAU/CHF', lon: 8.5, lat: 47.4, labelOffset: [26, 13], mobileLabel: false },
+  { id: 'abj', name: 'Abidjan', market: 'BRVM • XOF', lon: -4.0, lat: 5.3, labelOffset: [0, 17], mobileLabel: true },
+  { id: 'gru', name: 'São Paulo', market: 'B3 • LATAM', lon: -46.6, lat: -23.5, labelOffset: [0, 17], mobileLabel: false },
+  { id: 'dxb', name: 'Dubaï', market: 'DFM • MENA', lon: 55.3, lat: 25.2, labelOffset: [0, 16], mobileLabel: true },
+  { id: 'sin', name: 'Singapour', market: 'SGX • Crypto', lon: 103.8, lat: 1.3, labelOffset: [0, 17], mobileLabel: true },
+  { id: 'hkg', name: 'Hong Kong', market: 'HKEX • Asie', lon: 114.2, lat: 22.3, labelOffset: [-6, -13], mobileLabel: false },
+  { id: 'tyo', name: 'Tokyo', market: 'TSE • USD/JPY', lon: 139.7, lat: 35.7, labelOffset: [12, -13], mobileLabel: true },
+  { id: 'syd', name: 'Sydney', market: 'ASX • AUD', lon: 151.2, lat: -33.9, labelOffset: [0, 16], mobileLabel: false },
+  { id: 'sfo', name: 'San Francisco', market: 'Tech • IA', lon: -122.4, lat: 37.8, labelOffset: [-10, 16], mobileLabel: false },
 ]
 
 interface SignalRouteDef {
@@ -216,8 +217,8 @@ function quadBezierPoint(
 }
 
 /**
- * Open-Air SignalMapCanvas — "A dotted world map with signals arcing between cities"
- * Transparent open-air canvas directly on white (#ffffff), with Noir (#0a0a0a) & Bleu clair (#38bdf8 / #0ea5e9) signals.
+ * Open-Air SignalMapCanvas — Uniform 1:1 proportional projection on Mobile & Desktop
+ * Airy, softened dot contrast, zero squishing, and clutter-free city labels on mobile.
  */
 function SignalMapCanvas({
   onRouteTelemetry,
@@ -231,6 +232,12 @@ function SignalMapCanvas({
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const pointerRef = useRef<{ x: number; y: number; active: boolean }>({ x: -999, y: -999, active: false })
+  const viewTransformRef = useRef<{ scale: number; ox: number; oy: number; isMobile: boolean }>({
+    scale: 1,
+    ox: 0,
+    oy: 0,
+    isMobile: false,
+  })
   const telemetryCbRef = useRef(onRouteTelemetry)
   telemetryCbRef.current = onRouteTelemetry
 
@@ -239,8 +246,8 @@ function SignalMapCanvas({
 
   const landDots = useMemo(() => {
     const dots: { x: number; y: number; seed: number }[] = []
-    const stepX = 7.2
-    const stepY = 6.6
+    const stepX = 7.8
+    const stepY = 7.2
     let row = 0
     for (let y = 16; y <= MAP_H - 14; y += stepY, row++) {
       const offsetX = row % 2 === 1 ? stepX * 0.5 : 0
@@ -275,7 +282,7 @@ function SignalMapCanvas({
       const mx = (a.x + b.x) * 0.5
       const my = (a.y + b.y) * 0.5
       const dist = Math.hypot(b.x - a.x, b.y - a.y)
-      const lift = Math.min(140, Math.max(34, dist * 0.34))
+      const lift = Math.min(130, Math.max(32, dist * 0.31))
       return {
         ...r,
         ax: a.x,
@@ -296,17 +303,30 @@ function SignalMapCanvas({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    let scaleX = 1
-    let scaleY = 1
+    let dpr = 1
 
     const updateSize = () => {
       const rect = wrap.getBoundingClientRect()
       if (rect.width < 10 || rect.height < 10) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(rect.width * dpr)
       canvas.height = Math.round(rect.height * dpr)
-      scaleX = canvas.width / MAP_W
-      scaleY = canvas.height / MAP_H
+
+      const isMobile = rect.width < 640
+      if (isMobile) {
+        // Frame populated continents [72..958] cleanly at 1:1 aspect ratio with generous top/bottom sky air
+        const visibleMapW = 890
+        const uniScale = rect.width / visibleMapW
+        const ox = -62 * uniScale
+        const contentH = MAP_H * uniScale
+        const oy = (rect.height - contentH) * 0.54
+        viewTransformRef.current = { scale: uniScale, ox, oy, isMobile: true }
+      } else {
+        const uniScale = Math.min(rect.width / MAP_W, rect.height / MAP_H)
+        const ox = (rect.width - MAP_W * uniScale) * 0.5
+        const oy = (rect.height - MAP_H * uniScale) * 0.5
+        viewTransformRef.current = { scale: uniScale, ox, oy, isMobile: false }
+      }
     }
 
     updateSize()
@@ -326,11 +346,9 @@ function SignalMapCanvas({
     }
 
     const activeSignals: ActiveSignal[] = [
-      { routeIdx: 0, progress: 0.18, speed: 0.44 },
-      { routeIdx: 2, progress: 0.52, speed: 0.48 },
-      { routeIdx: 3, progress: 0.74, speed: 0.36 },
-      { routeIdx: 6, progress: 0.05, speed: 0.46 },
-      { routeIdx: 8, progress: 0.38, speed: 0.42 },
+      { routeIdx: 0, progress: 0.18, speed: 0.42 },
+      { routeIdx: 2, progress: 0.55, speed: 0.46 },
+      { routeIdx: 6, progress: 0.12, speed: 0.44 },
     ]
     const pulses: CityPulse[] = []
 
@@ -353,7 +371,7 @@ function SignalMapCanvas({
       activeSignals.push({
         routeIdx: chosen,
         progress: 0,
-        speed: Math.max(0.32, Math.min(0.58, 210 / Math.max(120, rt.dist))),
+        speed: Math.max(0.32, Math.min(0.55, 205 / Math.max(120, rt.dist))),
       })
       pulses.push({ x: rt.ax, y: rt.ay, age: 0 })
       telemetryCbRef.current(rt)
@@ -367,37 +385,39 @@ function SignalMapCanvas({
       lastNow = now
       const tSec = now * 0.001
       const reduced = prefersReducedMotion()
+      const { scale: uScale, ox, oy, isMobile } = viewTransformRef.current
 
       ctx.save()
       ctx.clearRect(0, 0, canvas.width, canvas.height)
-      ctx.scale(scaleX, scaleY)
+      ctx.scale(dpr, dpr)
+      ctx.translate(ox, oy)
+      ctx.scale(uScale, uScale)
 
-      // 1) Soft open-air sky-blue radial breath (fades completely to transparent white)
+      // 1) Very gentle open-air sky-blue breath
       const bgGlow = ctx.createRadialGradient(MAP_W * 0.5, MAP_H * 0.48, 10, MAP_W * 0.5, MAP_H * 0.48, MAP_W * 0.48)
-      bgGlow.addColorStop(0, 'rgba(56, 189, 248, 0.075)')
-      bgGlow.addColorStop(0.65, 'rgba(186, 230, 253, 0.035)')
+      bgGlow.addColorStop(0, isMobile ? 'rgba(56, 189, 248, 0.05)' : 'rgba(56, 189, 248, 0.07)')
+      bgGlow.addColorStop(0.65, 'rgba(186, 230, 253, 0.025)')
       bgGlow.addColorStop(1, 'rgba(255, 255, 255, 0)')
       ctx.fillStyle = bgGlow
-      ctx.fillRect(0, 0, MAP_W, MAP_H)
+      ctx.fillRect(0, -40, MAP_W, MAP_H + 80)
 
-      // Subtle Equator & Tropic Hairlines
-      ctx.strokeStyle = 'rgba(14, 165, 233, 0.11)'
-      ctx.lineWidth = 1
-      ctx.setLineDash([3, 6])
-      for (const latLine of [0, 23.5, -23.5]) {
-        const [, ly] = projectLonLat(0, latLine)
-        ctx.beginPath()
-        ctx.moveTo(24, ly)
-        ctx.lineTo(MAP_W - 24, ly)
-        ctx.stroke()
-      }
+      // Subtle Equator Hairline (extra delicate on mobile)
+      ctx.strokeStyle = isMobile ? 'rgba(14, 165, 233, 0.075)' : 'rgba(14, 165, 233, 0.1)'
+      ctx.lineWidth = 1 / Math.max(0.55, uScale)
+      ctx.setLineDash([4, 8])
+      const [, eqY] = projectLonLat(0, 0)
+      ctx.beginPath()
+      ctx.moveTo(40, eqY)
+      ctx.lineTo(MAP_W - 40, eqY)
+      ctx.stroke()
       ctx.setLineDash([])
 
-      // 2) Dotted World Landmasses (Crisp Noir/Slate dots + Sky-Blue wave & cursor glow)
+      // 2) Dotted World Landmasses (Softened, airy slate contrast on mobile)
       const ptr = pointerRef.current
+      const baseDotR = isMobile ? 1.55 : 1.4
       for (let i = 0; i < landDots.length; i++) {
         const d = landDots[i]
-        const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(d.x * 0.014 - tSec * 1.15 + d.seed)
+        const wave = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(d.x * 0.014 - tSec * 1.1 + d.seed)
         let boost = 0
         if (ptr.active) {
           const pd = Math.hypot(d.x - ptr.x, d.y - ptr.y)
@@ -405,41 +425,48 @@ function SignalMapCanvas({
         }
 
         if (boost > 0.05) {
-          ctx.fillStyle = `rgba(14, 165, 233, ${(0.38 + boost * 0.62).toFixed(3)})`
+          ctx.fillStyle = `rgba(14, 165, 233, ${(0.34 + boost * 0.6).toFixed(3)})`
           ctx.beginPath()
-          ctx.arc(d.x, d.y, 1.65 + boost * 0.7, 0, Math.PI * 2)
+          ctx.arc(d.x, d.y, baseDotR + boost * 0.65, 0, Math.PI * 2)
           ctx.fill()
-        } else if (wave > 0.8) {
-          ctx.fillStyle = `rgba(14, 165, 233, ${(0.28 + (wave - 0.8) * 0.8).toFixed(3)})`
+        } else if (wave > 0.82) {
+          ctx.fillStyle = `rgba(14, 165, 233, ${(0.22 + (wave - 0.82) * 0.75).toFixed(3)})`
           ctx.beginPath()
-          ctx.arc(d.x, d.y, 1.5, 0, Math.PI * 2)
+          ctx.arc(d.x, d.y, baseDotR * 1.04, 0, Math.PI * 2)
           ctx.fill()
         } else {
-          const alpha = 0.17 + wave * 0.09
-          ctx.fillStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`
+          // Softened contrast ("décontrasté") so continents feel light & airy
+          const alpha = isMobile ? 0.11 + wave * 0.065 : 0.15 + wave * 0.08
+          ctx.fillStyle = `rgba(15, 23, 42, ${alpha.toFixed(3)})`
           ctx.beginPath()
-          ctx.arc(d.x, d.y, 1.42, 0, Math.PI * 2)
+          ctx.arc(d.x, d.y, baseDotR, 0, Math.PI * 2)
           ctx.fill()
         }
       }
 
-      // 3) Delicate Persistent Inter-City Guide Arcs
+      // 3) Airy Inter-City Guide Arcs
       const sel = selectedCityRef.current
       for (let i = 0; i < projectedRoutes.length; i++) {
         const r = projectedRoutes[i]
         const highlighted = sel && (r.from === sel || r.to === sel)
-        ctx.strokeStyle = highlighted ? 'rgba(2, 132, 199, 0.42)' : 'rgba(14, 165, 233, 0.15)'
-        ctx.lineWidth = highlighted ? 1.45 : 0.95
+        ctx.strokeStyle = highlighted
+          ? 'rgba(2, 132, 199, 0.38)'
+          : isMobile
+            ? 'rgba(14, 165, 233, 0.105)'
+            : 'rgba(14, 165, 233, 0.14)'
+        ctx.lineWidth = (highlighted ? 1.35 : 0.9) / Math.max(0.65, uScale)
         ctx.beginPath()
         ctx.moveTo(r.ax, r.ay)
         ctx.quadraticCurveTo(r.cx, r.cy, r.bx, r.by)
         ctx.stroke()
       }
 
-      // 4) Live Arcing Signal Comets
+      // 4) Live Arcing Signal Comets (fewer concurrent arcs on mobile for a calmer, open feel)
+      const maxSignals = isMobile ? 4 : 6
+      const spawnEvery = isMobile ? 1.25 : 0.98
       if (!reduced) {
         spawnClock += dt
-        if (spawnClock >= 0.95 && activeSignals.length < 7) {
+        if (spawnClock >= spawnEvery && activeSignals.length < maxSignals) {
           spawnClock = 0
           spawnSignal(sel)
         }
@@ -451,7 +478,7 @@ function SignalMapCanvas({
         const r = projectedRoutes[sig.routeIdx]
 
         if (sig.progress >= 1) {
-          pulses.push({ x: r.bx, y: rtBy(r), age: 0 })
+          pulses.push({ x: r.bx, y: r.by, age: 0 })
           if (!reduced) {
             activeSignals.splice(i, 1)
             continue
@@ -461,9 +488,9 @@ function SignalMapCanvas({
         }
 
         const headT = Math.min(1, sig.progress)
-        const tailSpan = 0.28
+        const tailSpan = 0.27
         const tailT = Math.max(0, headT - tailSpan)
-        const steps = 22
+        const steps = 20
 
         for (let s = 0; s < steps; s++) {
           const t0 = tailT + ((headT - tailT) * s) / steps
@@ -474,9 +501,9 @@ function SignalMapCanvas({
 
           ctx.strokeStyle =
             frac > 0.84
-              ? `rgba(2, 132, 199, ${(frac * 0.98).toFixed(3)})`
-              : `rgba(56, 189, 248, ${(Math.pow(frac, 1.6) * 0.92).toFixed(3)})`
-          ctx.lineWidth = 1.0 + frac * 2.2
+              ? `rgba(2, 132, 199, ${(frac * 0.95).toFixed(3)})`
+              : `rgba(56, 189, 248, ${(Math.pow(frac, 1.6) * 0.88).toFixed(3)})`
+          ctx.lineWidth = (0.9 + frac * 2.0) / Math.max(0.7, uScale)
           ctx.lineCap = 'round'
           ctx.beginPath()
           ctx.moveTo(x0, y0)
@@ -484,97 +511,96 @@ function SignalMapCanvas({
           ctx.stroke()
         }
 
-        // Sky-Blue Halo + Crisp Noir Core Signal Head
         const [hx, hy] = quadBezierPoint(r.ax, r.ay, r.cx, r.cy, r.bx, r.by, headT)
-        const headHalo = ctx.createRadialGradient(hx, hy, 0, hx, hy, 13)
-        headHalo.addColorStop(0, 'rgba(56, 189, 248, 0.72)')
-        headHalo.addColorStop(0.45, 'rgba(56, 189, 248, 0.28)')
+        const haloR = isMobile ? 15 : 12.5
+        const headHalo = ctx.createRadialGradient(hx, hy, 0, hx, hy, haloR)
+        headHalo.addColorStop(0, 'rgba(56, 189, 248, 0.68)')
+        headHalo.addColorStop(0.45, 'rgba(56, 189, 248, 0.24)')
         headHalo.addColorStop(1, 'rgba(56, 189, 248, 0)')
         ctx.fillStyle = headHalo
         ctx.beginPath()
-        ctx.arc(hx, hy, 13, 0, Math.PI * 2)
+        ctx.arc(hx, hy, haloR, 0, Math.PI * 2)
         ctx.fill()
 
-        ctx.fillStyle = '#0a0a0a'
+        ctx.fillStyle = '#0284c7'
         ctx.beginPath()
-        ctx.arc(hx, hy, 2.7, 0, Math.PI * 2)
+        ctx.arc(hx, hy, isMobile ? 3.2 : 2.5, 0, Math.PI * 2)
         ctx.fill()
 
-        ctx.fillStyle = '#38bdf8'
+        ctx.fillStyle = '#ffffff'
         ctx.beginPath()
-        ctx.arc(hx, hy, 1.5, 0, Math.PI * 2)
+        ctx.arc(hx, hy, isMobile ? 1.5 : 1.2, 0, Math.PI * 2)
         ctx.fill()
       }
 
       // 5) Expanding Sonar Ripples on Cities
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i]
-        p.age += dt * 1.15
+        p.age += dt * 1.1
         if (p.age >= 1) {
           pulses.splice(i, 1)
           continue
         }
-        const radius = 3.5 + p.age * 20
-        const alpha = (1 - p.age) * 0.68
+        const radius = 4 + p.age * 21
+        const alpha = (1 - p.age) * 0.58
         ctx.strokeStyle = `rgba(14, 165, 233, ${alpha.toFixed(3)})`
-        ctx.lineWidth = 1.5
+        ctx.lineWidth = 1.4 / Math.max(0.7, uScale)
         ctx.beginPath()
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2)
         ctx.stroke()
       }
 
-      // 6) City Hub Nodes & Crisp Open-Air Labels
+      // 6) City Hub Nodes & Uncluttered Labels (6 well-spaced labels on mobile, all 12 on desktop)
+      const labelFontPx = isMobile ? Math.round(10.5 / Math.max(0.42, uScale)) : 10.5
       CITY_HUBS.forEach((c) => {
         const node = projectedCities.get(c.id)!
         const isHQ = c.id === 'ams'
         const isSel = sel === c.id
-        const breathe = reduced ? 1 : 0.85 + 0.25 * Math.sin(tSec * 2.6 + node.x * 0.05)
+        const breathe = reduced ? 1 : 0.85 + 0.25 * Math.sin(tSec * 2.4 + node.x * 0.05)
 
-        // Soft sky aura
-        const auraR = isHQ || isSel ? 14 : 9.5
+        const auraR = isHQ || isSel ? 15 : 10
         const aura = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, auraR)
-        aura.addColorStop(0, isHQ || isSel ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.34)')
+        aura.addColorStop(0, isHQ || isSel ? 'rgba(56, 189, 248, 0.5)' : 'rgba(56, 189, 248, 0.28)')
         aura.addColorStop(1, 'rgba(56, 189, 248, 0)')
         ctx.fillStyle = aura
         ctx.beginPath()
         ctx.arc(node.x, node.y, auraR * breathe, 0, Math.PI * 2)
         ctx.fill()
 
-        // White backing disc + Sky-blue ring + Noir core
+        const ringR = (isHQ || isSel ? 5.2 : 3.8) / Math.max(0.72, uScale)
         ctx.fillStyle = '#ffffff'
         ctx.beginPath()
-        ctx.arc(node.x, node.y, isHQ || isSel ? 5.2 : 4.0, 0, Math.PI * 2)
+        ctx.arc(node.x, node.y, ringR, 0, Math.PI * 2)
         ctx.fill()
 
         ctx.strokeStyle = isHQ || isSel ? '#0284c7' : '#38bdf8'
-        ctx.lineWidth = isHQ || isSel ? 1.8 : 1.4
+        ctx.lineWidth = (isHQ || isSel ? 1.8 : 1.35) / Math.max(0.72, uScale)
         ctx.beginPath()
-        ctx.arc(node.x, node.y, isHQ || isSel ? 5.2 : 4.0, 0, Math.PI * 2)
+        ctx.arc(node.x, node.y, ringR, 0, Math.PI * 2)
         ctx.stroke()
 
-        ctx.fillStyle = '#0a0a0a'
+        ctx.fillStyle = isHQ || isSel ? '#0284c7' : '#0f172a'
         ctx.beginPath()
-        ctx.arc(node.x, node.y, isHQ || isSel ? 2.4 : 1.9, 0, Math.PI * 2)
+        ctx.arc(node.x, node.y, (isHQ || isSel ? 2.3 : 1.75) / Math.max(0.72, uScale), 0, Math.PI * 2)
         ctx.fill()
 
-        // Crisp City Label with subtle white halo for 100% legibility over map dots
-        const lx = node.x + c.labelOffset[0]
-        const ly = node.y + c.labelOffset[1]
-        ctx.font = `${isHQ || isSel ? 700 : 600} 10.5px Onest, system-ui, sans-serif`
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.lineWidth = 3.2
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'
-        ctx.strokeText(c.name, lx, ly)
-        ctx.fillStyle = isHQ || isSel ? '#0284c7' : '#0a0a0a'
-        ctx.fillText(c.name, lx, ly)
+        const showLabel = !isMobile || Boolean(c.mobileLabel) || isSel
+        if (showLabel) {
+          const offsetScale = isMobile ? 1.35 : 1.0
+          const lx = node.x + c.labelOffset[0] * offsetScale
+          const ly = node.y + c.labelOffset[1] * offsetScale
+          ctx.font = `${isHQ || isSel ? 700 : 500} ${labelFontPx}px Onest, system-ui, sans-serif`
+          ctx.textAlign = 'center'
+          ctx.textBaseline = 'middle'
+          ctx.lineWidth = 3.5 / Math.max(0.55, uScale)
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'
+          ctx.strokeText(c.name, lx, ly)
+          ctx.fillStyle = isHQ || isSel ? '#0284c7' : 'rgba(15, 23, 42, 0.72)'
+          ctx.fillText(c.name, lx, ly)
+        }
       })
 
       ctx.restore()
-    }
-
-    function rtBy(r: { by: number }) {
-      return r.by
     }
 
     rafId = requestAnimationFrame(render)
@@ -585,22 +611,25 @@ function SignalMapCanvas({
     }
   }, [landDots, projectedCities, projectedRoutes])
 
+  const screenToMap = (clientX: number, clientY: number, rect: DOMRect): [number, number] => {
+    const { scale, ox, oy } = viewTransformRef.current
+    const px = clientX - rect.left
+    const py = clientY - rect.top
+    return [(px - ox) / Math.max(0.01, scale), (py - oy) / Math.max(0.01, scale)]
+  }
+
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    pointerRef.current = {
-      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * MAP_W,
-      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * MAP_H,
-      active: true,
-    }
+    const [mx, my] = screenToMap(e.clientX, e.clientY, rect)
+    pointerRef.current = { x: mx, y: my, active: true }
   }
 
   const handleCanvasClick = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    const mx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * MAP_W
-    const my = ((e.clientY - rect.top) / Math.max(1, rect.height)) * MAP_H
+    const [mx, my] = screenToMap(e.clientX, e.clientY, rect)
 
     let closest: string | null = null
-    let bestDist = 28
+    let bestDist = viewTransformRef.current.isMobile ? 42 : 28
     projectedCities.forEach((c) => {
       const d = Math.hypot(c.x - mx, c.y - my)
       if (d < bestDist) {
@@ -619,7 +648,7 @@ function SignalMapCanvas({
         pointerRef.current.active = false
       }}
       onClick={handleCanvasClick}
-      className="relative aspect-[2/1] min-h-[15.5rem] w-full cursor-crosshair select-none overflow-hidden"
+      className="relative -mx-4 h-[19.5rem] w-[calc(100%+2rem)] cursor-crosshair select-none overflow-hidden sm:mx-0 sm:h-auto sm:aspect-[2/1] sm:w-full"
     >
       <canvas ref={canvasRef} aria-label="Carte mondiale des flux simulés AMSter-Trade" className="block h-full w-full" />
     </div>
@@ -641,9 +670,9 @@ export function SignalMapSection({
 
   return (
     <section id="signal-map" aria-label="Réseau mondial de flux simulés" className="bg-white">
-      <div className="shell px-4 py-12 sm:px-8 sm:py-18 lg:py-24">
-        {/* Open-Air Header Row (Zero Black Frame) */}
-        <div className="mb-6 flex flex-col justify-between gap-5 lg:mb-10 lg:flex-row lg:items-end">
+      <div className="shell px-4 py-16 sm:px-8 sm:py-22 lg:py-28">
+        {/* Airy Open-Air Header Row */}
+        <div className="mb-8 flex flex-col justify-between gap-6 sm:mb-10 lg:mb-12 lg:flex-row lg:items-end">
           <div>
             <Reveal ready={ready} y={12}>
               <Eyebrow bordered live>
@@ -655,7 +684,7 @@ export function SignalMapSection({
               ready={ready}
               delay={100}
               text="Connecté en temps réel aux marchés du monde entier."
-              className="mt-4 max-w-[24ch] text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#111111] sm:text-5xl"
+              className="mt-4 max-w-[24ch] text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.02em] text-[#111111] sm:text-5xl"
             />
           </div>
 
@@ -689,15 +718,15 @@ export function SignalMapSection({
           />
         </Reveal>
 
-        {/* Open-Air Bottom City Selector Pills + Live Signal Telemetry */}
+        {/* Airy Bottom Bar: Swipeable Single-Row City Pills on Mobile + Clean Telemetry */}
         <Reveal
           ready={ready}
           y={16}
           delay={120}
-          className="mt-6 flex flex-col justify-between gap-4 border-t border-line pt-6 lg:flex-row lg:items-center"
+          className="mt-8 flex flex-col justify-between gap-5 border-t border-line/80 pt-7 sm:mt-9 lg:flex-row lg:items-center"
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#111111]/45">
+          <div className="-mx-4 flex items-center gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            <span className="mr-1 shrink-0 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#111111]/45">
               Places clés :
             </span>
             {(['ams', 'nyc', 'lon', 'tyo', 'sin', 'abj'] as const).map((id) => {
@@ -708,10 +737,10 @@ export function SignalMapSection({
                   key={id}
                   type="button"
                   onClick={() => setSelectedCity(active ? null : id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
                     active
                       ? 'bg-ink font-semibold text-white shadow-xs'
-                      : 'border border-[#dceaf7] bg-[#f4f9fe] text-[#111111]/80 hover:border-accent hover:text-[#0a0a0a]'
+                      : 'border border-[#e3eef8] bg-[#f7fbff] text-[#111111]/75 hover:border-accent hover:text-[#0a0a0a]'
                   }`}
                 >
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-deep" />
@@ -721,8 +750,8 @@ export function SignalMapSection({
             })}
           </div>
 
-          <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-[#dceaf7] bg-[#f4f9fe] px-4 py-2 text-xs text-[#111111] lg:self-auto">
-            <span className="size-2 shrink-0 animate-pulse rounded-full bg-accent-deep shadow-[0_0_8px_rgba(14,165,233,0.7)]" />
+          <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-[#e3eef8] bg-[#f7fbff] px-4 py-2 text-xs text-[#111111] lg:self-auto">
+            <span className="size-2 shrink-0 animate-pulse rounded-full bg-accent-deep shadow-[0_0_8px_rgba(14,165,233,0.65)]" />
             <span className="font-semibold text-[#0a0a0a]">
               {fromName} <span className="text-[#0284c7]">→</span> {toName}
             </span>
