@@ -122,16 +122,22 @@ export function LaserFlowFooterShowcase({
 }
 
 export function Footer({
+  seamlessTop = false,
   onOpenFeature,
   onNavigatePage,
   onNavigateSection,
 }: {
+  seamlessTop?: boolean
   onOpenFeature: (slug: FeatureSlug) => void
   onNavigatePage: (page: PageRoute) => void
   onNavigateSection: (id: string) => void
 }) {
   return (
-    <footer className="relative overflow-hidden rounded-t-[1.5rem] bg-obsidian text-white sm:rounded-t-card">
+    <footer
+      className={`relative overflow-hidden bg-obsidian text-white ${
+        seamlessTop ? 'border-t border-white/10' : 'rounded-t-[1.5rem] sm:rounded-t-card'
+      }`}
+    >
       <div className="relative overflow-hidden">
         <div className="shell relative z-10 px-4 pt-14 pb-8 sm:px-8 sm:pt-20 sm:pb-10 lg:pt-24">
           {/* CTA Row */}

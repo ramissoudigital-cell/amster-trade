@@ -276,7 +276,11 @@ export default function App() {
   const homeReady = ready && homeVisited
 
   return (
-    <div className="relative min-h-svh bg-background font-sans text-foreground">
+    <div
+      className={`relative min-h-svh font-sans text-foreground ${
+        page === 'pricing' ? 'bg-obsidian' : 'bg-background'
+      }`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white"
@@ -330,6 +334,7 @@ export default function App() {
       </main>
 
       <Footer
+        seamlessTop={page === 'pricing'}
         onOpenFeature={openFeaturePage}
         onNavigatePage={navigateToPage}
         onNavigateSection={navigateToSection}
