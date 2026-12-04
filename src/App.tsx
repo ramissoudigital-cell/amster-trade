@@ -7,6 +7,7 @@ import { NavMenu } from './components/Overlays'
 import { PageLoader } from './components/PageLoader'
 import { PageTransition, type TransitionPhase } from './components/PageTransition'
 import { AboutSection, CreateBand, FeaturesSection, MarketsSection, StatsSection } from './components/Sections'
+import { SignalMapSection } from './components/SignalMapSection'
 import { FEATURE_CATALOG, isValidFeatureSlug, type FeatureSlug } from './data/featureCatalog'
 import { initAdaptiveGrid, initSmoothScroll, scrollToSection, scrollToTopImmediate } from './lib/scroll'
 import { prefersReducedMotion } from './lib/spring'
@@ -298,6 +299,7 @@ export default function App() {
           <MarketsSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <EcosystemSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <FeaturesSection ready={homeReady} onOpenFeature={openFeaturePage} />
+          <SignalMapSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <StatsSection ready={homeReady} />
         </div>
 
