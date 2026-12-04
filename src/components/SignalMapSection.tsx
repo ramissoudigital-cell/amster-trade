@@ -32,14 +32,14 @@ const WORLD_POLYGONS: readonly (readonly LonLat[])[] = [
     [-39, -16], [-41, -22], [-48, -26], [-53, -33], [-58, -38], [-64, -42], [-67, -48],
     [-68, -55], [-74, -53], [-75, -46], [-73, -38], [-71, -30], [-70, -18], [-76, -14], [-81, -5], [-79, 2],
   ],
-  // Europe (Continental + Scandinavia + Iberia + Italy + Balkans)
+  // Europe
   [
     [-9, 37], [-9, 43], [-2, 43], [-5, 48], [2, 51], [6, 53], [9, 55], [8, 58], [5, 61],
     [11, 65], [18, 69], [28, 71], [32, 69], [40, 67], [44, 66], [58, 68], [60, 55],
     [52, 47], [47, 46], [40, 44], [36, 45], [29, 45], [29, 41], [26, 40], [23, 37],
     [20, 39], [18, 41], [16, 38], [14, 41], [12, 44], [9, 44], [5, 43], [3, 42], [0, 39], [-5, 36],
   ],
-  // Great Britain & Ireland & Iceland
+  // Great Britain, Ireland & Iceland
   [
     [-6, 50], [-5, 54], [-3, 58], [0, 57], [2, 53], [1, 51], [-3, 50],
   ],
@@ -60,7 +60,7 @@ const WORLD_POLYGONS: readonly (readonly LonLat[])[] = [
   [
     [44, -16], [49, -12], [50, -16], [48, -24], [44, -25], [43, -20],
   ],
-  // Eurasia / Asia (Anatolia, Arabia, Siberia, India, China, SE Asia)
+  // Eurasia / Asia
   [
     [26, 40], [35, 42], [41, 42], [49, 40], [53, 45], [47, 46], [52, 47], [60, 55],
     [58, 68], [72, 72], [90, 75], [110, 74], [130, 72], [150, 71], [172, 68], [178, 65],
@@ -74,7 +74,7 @@ const WORLD_POLYGONS: readonly (readonly LonLat[])[] = [
   [
     [130, 33], [136, 34], [141, 36], [142, 41], [145, 44], [141, 45], [139, 40], [135, 36], [131, 34],
   ],
-  // Sumatra, Java, Borneo, Philippines, New Guinea
+  // Maritime SE Asia
   [
     [95, 5], [99, 3], [105, -3], [104, -6], [100, -2], [95, 3],
   ],
@@ -125,9 +125,8 @@ function isLand(lon: number, lat: number): boolean {
   return false
 }
 
-// Miller cylindrical projection -> normalized [0..1, 0..1] on a 1000 x 500 map canvas
 const MAP_W = 1000
-const MAP_H = 500
+const MAP_H = 490
 const LAT_MAX = 80
 const LAT_MIN = -58
 
@@ -217,8 +216,8 @@ function quadBezierPoint(
 }
 
 /**
- * SignalMapCanvas — "A dotted world map with signals arcing between cities"
- * Adapted strictly to AMSter-Trade's Blanc (#ffffff), Noir (#050912/#0a0a0a), Bleu clair (#38bdf8/#bae6fd) palette.
+ * Open-Air SignalMapCanvas — "A dotted world map with signals arcing between cities"
+ * Transparent open-air canvas directly on white (#ffffff), with Noir (#0a0a0a) & Bleu clair (#38bdf8 / #0ea5e9) signals.
  */
 function SignalMapCanvas({
   onRouteTelemetry,
@@ -238,13 +237,12 @@ function SignalMapCanvas({
   const selectedCityRef = useRef(selectedCity)
   selectedCityRef.current = selectedCity
 
-  // Precompute dotted world landmass coordinates once
   const landDots = useMemo(() => {
     const dots: { x: number; y: number; seed: number }[] = []
     const stepX = 7.2
     const stepY = 6.6
     let row = 0
-    for (let y = 18; y <= MAP_H - 16; y += stepY, row++) {
+    for (let y = 16; y <= MAP_H - 14; y += stepY, row++) {
       const offsetX = row % 2 === 1 ? stepX * 0.5 : 0
       for (let x = 14 + offsetX; x <= MAP_W - 14; x += stepX) {
         const [lon, lat] = unprojectToLonLat(x, y)
@@ -261,7 +259,6 @@ function SignalMapCanvas({
     return dots
   }, [])
 
-  // Precompute projected city hubs & arc control points
   const projectedCities = useMemo(() => {
     const map = new Map<string, CityHub & { x: number; y: number }>()
     CITY_HUBS.forEach((c) => {
@@ -278,8 +275,7 @@ function SignalMapCanvas({
       const mx = (a.x + b.x) * 0.5
       const my = (a.y + b.y) * 0.5
       const dist = Math.hypot(b.x - a.x, b.y - a.y)
-      // Elevated skyward arc proportional to inter-city distance
-      const lift = Math.min(145, Math.max(36, dist * 0.34))
+      const lift = Math.min(140, Math.max(34, dist * 0.34))
       return {
         ...r,
         ax: a.x,
@@ -376,28 +372,28 @@ function SignalMapCanvas({
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.scale(scaleX, scaleY)
 
-      // 1) Subtle atmospheric cyan halo in center of world map
-      const bgGlow = ctx.createRadialGradient(MAP_W * 0.5, MAP_H * 0.46, 20, MAP_W * 0.5, MAP_H * 0.46, MAP_W * 0.52)
-      bgGlow.addColorStop(0, 'rgba(56, 189, 248, 0.085)')
-      bgGlow.addColorStop(0.6, 'rgba(14, 165, 233, 0.025)')
-      bgGlow.addColorStop(1, 'rgba(3, 7, 18, 0)')
+      // 1) Soft open-air sky-blue radial breath (fades completely to transparent white)
+      const bgGlow = ctx.createRadialGradient(MAP_W * 0.5, MAP_H * 0.48, 10, MAP_W * 0.5, MAP_H * 0.48, MAP_W * 0.48)
+      bgGlow.addColorStop(0, 'rgba(56, 189, 248, 0.075)')
+      bgGlow.addColorStop(0.65, 'rgba(186, 230, 253, 0.035)')
+      bgGlow.addColorStop(1, 'rgba(255, 255, 255, 0)')
       ctx.fillStyle = bgGlow
       ctx.fillRect(0, 0, MAP_W, MAP_H)
 
       // Subtle Equator & Tropic Hairlines
-      ctx.strokeStyle = 'rgba(186, 230, 253, 0.05)'
+      ctx.strokeStyle = 'rgba(14, 165, 233, 0.11)'
       ctx.lineWidth = 1
       ctx.setLineDash([3, 6])
       for (const latLine of [0, 23.5, -23.5]) {
         const [, ly] = projectLonLat(0, latLine)
         ctx.beginPath()
-        ctx.moveTo(20, ly)
-        ctx.lineTo(MAP_W - 20, ly)
+        ctx.moveTo(24, ly)
+        ctx.lineTo(MAP_W - 24, ly)
         ctx.stroke()
       }
       ctx.setLineDash([])
 
-      // 2) Dotted World Landmasses (Crisp White + Sky-Blue Wave & Pointer Illumination)
+      // 2) Dotted World Landmasses (Crisp Noir/Slate dots + Sky-Blue wave & cursor glow)
       const ptr = pointerRef.current
       for (let i = 0; i < landDots.length; i++) {
         const d = landDots[i]
@@ -405,37 +401,42 @@ function SignalMapCanvas({
         let boost = 0
         if (ptr.active) {
           const pd = Math.hypot(d.x - ptr.x, d.y - ptr.y)
-          if (pd < 85) boost = (1 - pd / 85) * 0.75
+          if (pd < 85) boost = (1 - pd / 85) * 0.85
         }
 
-        if (boost > 0.06) {
-          ctx.fillStyle = `rgba(125, 211, 252, ${(0.28 + boost * 0.65).toFixed(3)})`
+        if (boost > 0.05) {
+          ctx.fillStyle = `rgba(14, 165, 233, ${(0.38 + boost * 0.62).toFixed(3)})`
           ctx.beginPath()
-          ctx.arc(d.x, d.y, 1.55 + boost * 0.7, 0, Math.PI * 2)
+          ctx.arc(d.x, d.y, 1.65 + boost * 0.7, 0, Math.PI * 2)
+          ctx.fill()
+        } else if (wave > 0.8) {
+          ctx.fillStyle = `rgba(14, 165, 233, ${(0.28 + (wave - 0.8) * 0.8).toFixed(3)})`
+          ctx.beginPath()
+          ctx.arc(d.x, d.y, 1.5, 0, Math.PI * 2)
           ctx.fill()
         } else {
-          const alpha = 0.16 + wave * 0.11
-          ctx.fillStyle = wave > 0.82 ? `rgba(186, 230, 253, ${(alpha + 0.08).toFixed(3)})` : `rgba(255, 255, 255, ${alpha.toFixed(3)})`
+          const alpha = 0.17 + wave * 0.09
+          ctx.fillStyle = `rgba(10, 10, 10, ${alpha.toFixed(3)})`
           ctx.beginPath()
-          ctx.arc(d.x, d.y, 1.4, 0, Math.PI * 2)
+          ctx.arc(d.x, d.y, 1.42, 0, Math.PI * 2)
           ctx.fill()
         }
       }
 
-      // 3) Faint Persistent Network Arcs Between Cities
+      // 3) Delicate Persistent Inter-City Guide Arcs
       const sel = selectedCityRef.current
       for (let i = 0; i < projectedRoutes.length; i++) {
         const r = projectedRoutes[i]
         const highlighted = sel && (r.from === sel || r.to === sel)
-        ctx.strokeStyle = highlighted ? 'rgba(56, 189, 248, 0.34)' : 'rgba(56, 189, 248, 0.09)'
-        ctx.lineWidth = highlighted ? 1.35 : 0.9
+        ctx.strokeStyle = highlighted ? 'rgba(2, 132, 199, 0.42)' : 'rgba(14, 165, 233, 0.15)'
+        ctx.lineWidth = highlighted ? 1.45 : 0.95
         ctx.beginPath()
         ctx.moveTo(r.ax, r.ay)
         ctx.quadraticCurveTo(r.cx, r.cy, r.bx, r.by)
         ctx.stroke()
       }
 
-      // 4) Update & Render Live Arcing Signal Comets
+      // 4) Live Arcing Signal Comets
       if (!reduced) {
         spawnClock += dt
         if (spawnClock >= 0.95 && activeSignals.length < 7) {
@@ -450,7 +451,7 @@ function SignalMapCanvas({
         const r = projectedRoutes[sig.routeIdx]
 
         if (sig.progress >= 1) {
-          pulses.push({ x: r.bx, y: r.by, age: 0 })
+          pulses.push({ x: r.bx, y: rtBy(r), age: 0 })
           if (!reduced) {
             activeSignals.splice(i, 1)
             continue
@@ -459,7 +460,6 @@ function SignalMapCanvas({
           }
         }
 
-        // Draw smooth glowing comet tail (22 segments from tail -> head)
         const headT = Math.min(1, sig.progress)
         const tailSpan = 0.28
         const tailT = Math.max(0, headT - tailSpan)
@@ -473,10 +473,10 @@ function SignalMapCanvas({
           const [x1, y1] = quadBezierPoint(r.ax, r.ay, r.cx, r.cy, r.bx, r.by, t1)
 
           ctx.strokeStyle =
-            frac > 0.82
-              ? `rgba(255, 255, 255, ${(frac * 0.95).toFixed(3)})`
-              : `rgba(56, 189, 248, ${(Math.pow(frac, 1.7) * 0.92).toFixed(3)})`
-          ctx.lineWidth = 0.9 + frac * 2.1
+            frac > 0.84
+              ? `rgba(2, 132, 199, ${(frac * 0.98).toFixed(3)})`
+              : `rgba(56, 189, 248, ${(Math.pow(frac, 1.6) * 0.92).toFixed(3)})`
+          ctx.lineWidth = 1.0 + frac * 2.2
           ctx.lineCap = 'round'
           ctx.beginPath()
           ctx.moveTo(x0, y0)
@@ -484,24 +484,29 @@ function SignalMapCanvas({
           ctx.stroke()
         }
 
-        // Blazing White + Sky-Blue Signal Head Glow
+        // Sky-Blue Halo + Crisp Noir Core Signal Head
         const [hx, hy] = quadBezierPoint(r.ax, r.ay, r.cx, r.cy, r.bx, r.by, headT)
         const headHalo = ctx.createRadialGradient(hx, hy, 0, hx, hy, 13)
-        headHalo.addColorStop(0, 'rgba(255, 255, 255, 0.95)')
-        headHalo.addColorStop(0.35, 'rgba(56, 189, 248, 0.65)')
+        headHalo.addColorStop(0, 'rgba(56, 189, 248, 0.72)')
+        headHalo.addColorStop(0.45, 'rgba(56, 189, 248, 0.28)')
         headHalo.addColorStop(1, 'rgba(56, 189, 248, 0)')
         ctx.fillStyle = headHalo
         ctx.beginPath()
         ctx.arc(hx, hy, 13, 0, Math.PI * 2)
         ctx.fill()
 
-        ctx.fillStyle = '#ffffff'
+        ctx.fillStyle = '#0a0a0a'
         ctx.beginPath()
-        ctx.arc(hx, hy, 2.5, 0, Math.PI * 2)
+        ctx.arc(hx, hy, 2.7, 0, Math.PI * 2)
+        ctx.fill()
+
+        ctx.fillStyle = '#38bdf8'
+        ctx.beginPath()
+        ctx.arc(hx, hy, 1.5, 0, Math.PI * 2)
         ctx.fill()
       }
 
-      // 5) Expanding Sonar Arrival / Departure Ripples on Cities
+      // 5) Expanding Sonar Ripples on Cities
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i]
         p.age += dt * 1.15
@@ -510,55 +515,66 @@ function SignalMapCanvas({
           continue
         }
         const radius = 3.5 + p.age * 20
-        const alpha = (1 - p.age) * 0.72
-        ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`
-        ctx.lineWidth = 1.4
+        const alpha = (1 - p.age) * 0.68
+        ctx.strokeStyle = `rgba(14, 165, 233, ${alpha.toFixed(3)})`
+        ctx.lineWidth = 1.5
         ctx.beginPath()
         ctx.arc(p.x, p.y, radius, 0, Math.PI * 2)
         ctx.stroke()
       }
 
-      // 6) City Hub Nodes & Crisp Labels
+      // 6) City Hub Nodes & Crisp Open-Air Labels
       CITY_HUBS.forEach((c) => {
         const node = projectedCities.get(c.id)!
         const isHQ = c.id === 'ams'
         const isSel = sel === c.id
         const breathe = reduced ? 1 : 0.85 + 0.25 * Math.sin(tSec * 2.6 + node.x * 0.05)
 
-        // Outer soft sky aura
-        const auraR = isHQ || isSel ? 13 : 9
+        // Soft sky aura
+        const auraR = isHQ || isSel ? 14 : 9.5
         const aura = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, auraR)
-        aura.addColorStop(0, isHQ || isSel ? 'rgba(56, 189, 248, 0.75)' : 'rgba(56, 189, 248, 0.45)')
+        aura.addColorStop(0, isHQ || isSel ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.34)')
         aura.addColorStop(1, 'rgba(56, 189, 248, 0)')
         ctx.fillStyle = aura
         ctx.beginPath()
         ctx.arc(node.x, node.y, auraR * breathe, 0, Math.PI * 2)
         ctx.fill()
 
-        // Outer crisp cyan ring
-        ctx.strokeStyle = isHQ || isSel ? '#ffffff' : '#38bdf8'
-        ctx.lineWidth = isHQ || isSel ? 1.6 : 1.2
-        ctx.beginPath()
-        ctx.arc(node.x, node.y, isHQ || isSel ? 4.8 : 3.6, 0, Math.PI * 2)
-        ctx.stroke()
-
-        // Solid white core
+        // White backing disc + Sky-blue ring + Noir core
         ctx.fillStyle = '#ffffff'
         ctx.beginPath()
-        ctx.arc(node.x, node.y, isHQ || isSel ? 2.5 : 1.9, 0, Math.PI * 2)
+        ctx.arc(node.x, node.y, isHQ || isSel ? 5.2 : 4.0, 0, Math.PI * 2)
         ctx.fill()
 
-        // City Name Label
+        ctx.strokeStyle = isHQ || isSel ? '#0284c7' : '#38bdf8'
+        ctx.lineWidth = isHQ || isSel ? 1.8 : 1.4
+        ctx.beginPath()
+        ctx.arc(node.x, node.y, isHQ || isSel ? 5.2 : 4.0, 0, Math.PI * 2)
+        ctx.stroke()
+
+        ctx.fillStyle = '#0a0a0a'
+        ctx.beginPath()
+        ctx.arc(node.x, node.y, isHQ || isSel ? 2.4 : 1.9, 0, Math.PI * 2)
+        ctx.fill()
+
+        // Crisp City Label with subtle white halo for 100% legibility over map dots
         const lx = node.x + c.labelOffset[0]
         const ly = node.y + c.labelOffset[1]
         ctx.font = `${isHQ || isSel ? 700 : 600} 10.5px Onest, system-ui, sans-serif`
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        ctx.fillStyle = isHQ || isSel ? '#ffffff' : 'rgba(226, 240, 252, 0.78)'
+        ctx.lineWidth = 3.2
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'
+        ctx.strokeText(c.name, lx, ly)
+        ctx.fillStyle = isHQ || isSel ? '#0284c7' : '#0a0a0a'
         ctx.fillText(c.name, lx, ly)
       })
 
       ctx.restore()
+    }
+
+    function rtBy(r: { by: number }) {
+      return r.by
     }
 
     rafId = requestAnimationFrame(render)
@@ -603,7 +619,7 @@ function SignalMapCanvas({
         pointerRef.current.active = false
       }}
       onClick={handleCanvasClick}
-      className="relative aspect-[2/1] min-h-[15.5rem] w-full cursor-crosshair select-none overflow-hidden rounded-[1.25rem] border border-white/10 bg-[#050912] sm:rounded-[1.6rem]"
+      className="relative aspect-[2/1] min-h-[15.5rem] w-full cursor-crosshair select-none overflow-hidden"
     >
       <canvas ref={canvasRef} aria-label="Carte mondiale des flux simulés AMSter-Trade" className="block h-full w-full" />
     </div>
@@ -625,96 +641,96 @@ export function SignalMapSection({
 
   return (
     <section id="signal-map" aria-label="Réseau mondial de flux simulés" className="bg-white">
-      <div className="shell px-4 pb-14 sm:px-8 sm:pb-20 lg:pb-28">
-        <Reveal ready={ready} y={36} scale={0.99} tension={180} friction={26}>
-          <div className="overflow-hidden rounded-[1.5rem] bg-ink p-5 text-white shadow-[0_24px_70px_rgba(3,7,18,0.16)] sm:rounded-card sm:p-8 lg:p-12">
-            {/* Header Row */}
-            <div className="mb-6 flex flex-col justify-between gap-5 lg:mb-9 lg:flex-row lg:items-end">
-              <div>
-                <Eyebrow tone="light" live>
-                  Flux Mondiaux WebSocket · 12 Places Financières
-                </Eyebrow>
-                <LineReveal
-                  as="h2"
-                  ready={ready}
-                  delay={100}
-                  text="Connecté en temps réel aux marchés du monde entier."
-                  className="mt-3 max-w-[24ch] text-2xl font-semibold leading-[1.14] tracking-[-0.02em] text-white sm:text-4xl lg:text-[2.75rem]"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                {selectedCity && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCity(null)}
-                    className="rounded-full border border-accent/40 bg-accent/14 px-3.5 py-2 text-xs font-semibold text-accent-soft transition-colors hover:bg-accent/22"
-                  >
-                    Filtre actif : {CITY_HUBS.find((c) => c.id === selectedCity)?.name} ✕
-                  </button>
-                )}
-                <PillButton
-                  variant="light"
-                  withArrow
-                  arrow="up-right"
-                  onClick={() => onOpenFeature('explorer-live-news')}
-                >
-                  Explorer les flux en direct
-                </PillButton>
-              </div>
-            </div>
-
-            {/* Interactive Dotted World Signal Map */}
-            <SignalMapCanvas
-              onRouteTelemetry={setLiveRoute}
-              selectedCity={selectedCity}
-              onSelectCity={setSelectedCity}
+      <div className="shell px-4 py-12 sm:px-8 sm:py-18 lg:py-24">
+        {/* Open-Air Header Row (Zero Black Frame) */}
+        <div className="mb-6 flex flex-col justify-between gap-5 lg:mb-10 lg:flex-row lg:items-end">
+          <div>
+            <Reveal ready={ready} y={12}>
+              <Eyebrow bordered live>
+                Flux Mondiaux WebSocket · 12 Places Financières
+              </Eyebrow>
+            </Reveal>
+            <LineReveal
+              as="h2"
+              ready={ready}
+              delay={100}
+              text="Connecté en temps réel aux marchés du monde entier."
+              className="mt-4 max-w-[24ch] text-3xl font-semibold leading-[1.12] tracking-[-0.02em] text-[#111111] sm:text-5xl"
             />
+          </div>
 
-            {/* Bottom Interactive City Selector Pills + Live Signal Telemetry */}
-            <div className="mt-5 flex flex-col justify-between gap-4 border-t border-white/10 pt-5 lg:flex-row lg:items-center">
-              {/* Quick Hub Filter Pills */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-white/45">
-                  Places clés :
-                </span>
-                {(['ams', 'nyc', 'lon', 'tyo', 'sin', 'abj'] as const).map((id) => {
-                  const hub = CITY_HUBS.find((c) => c.id === id)!
-                  const active = selectedCity === id
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setSelectedCity(active ? null : id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                        active
-                          ? 'bg-accent font-semibold text-obsidian shadow-[0_0_16px_rgba(56,189,248,0.45)]'
-                          : 'border border-white/12 bg-white/5 text-white/75 hover:border-accent/50 hover:text-white'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`size-1.5 rounded-full ${active ? 'bg-obsidian' : 'bg-accent'}`}
-                      />
-                      {hub.name}
-                    </button>
-                  )
-                })}
-              </div>
+          <Reveal ready={ready} y={12} delay={160} className="flex flex-wrap items-center gap-3">
+            {selectedCity && (
+              <button
+                type="button"
+                onClick={() => setSelectedCity(null)}
+                className="rounded-full border border-accent bg-[#eff8ff] px-3.5 py-2 text-xs font-semibold text-[#0284c7] transition-colors hover:bg-[#e0f2fe]"
+              >
+                Filtre actif : {CITY_HUBS.find((c) => c.id === selectedCity)?.name} ✕
+              </button>
+            )}
+            <PillButton
+              variant="outline"
+              withArrow
+              arrow="up-right"
+              onClick={() => onOpenFeature('explorer-live-news')}
+            >
+              Explorer les flux en direct
+            </PillButton>
+          </Reveal>
+        </div>
 
-              {/* Live Signal Telemetry Readout */}
-              <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-white/12 bg-[#050912] px-4 py-2 text-xs lg:self-auto">
-                <span className="size-2 shrink-0 animate-pulse rounded-full bg-accent shadow-[0_0_10px_rgba(56,189,248,0.95)]" />
-                <span className="font-semibold text-white">
-                  {fromName} <span className="text-accent">→</span> {toName}
-                </span>
-                <span className="hidden text-white/35 sm:inline">•</span>
-                <span className="hidden font-medium text-accent-soft sm:inline">{liveRoute.pair}</span>
-                <span className="rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[10.5px] font-bold text-accent">
-                  {liveRoute.latency}
-                </span>
-              </div>
-            </div>
+        {/* Open-Air Dotted World Signal Map */}
+        <Reveal ready={ready} y={28} tension={180} friction={26}>
+          <SignalMapCanvas
+            onRouteTelemetry={setLiveRoute}
+            selectedCity={selectedCity}
+            onSelectCity={setSelectedCity}
+          />
+        </Reveal>
+
+        {/* Open-Air Bottom City Selector Pills + Live Signal Telemetry */}
+        <Reveal
+          ready={ready}
+          y={16}
+          delay={120}
+          className="mt-6 flex flex-col justify-between gap-4 border-t border-line pt-6 lg:flex-row lg:items-center"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#111111]/45">
+              Places clés :
+            </span>
+            {(['ams', 'nyc', 'lon', 'tyo', 'sin', 'abj'] as const).map((id) => {
+              const hub = CITY_HUBS.find((c) => c.id === id)!
+              const active = selectedCity === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSelectedCity(active ? null : id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    active
+                      ? 'bg-ink font-semibold text-white shadow-xs'
+                      : 'border border-[#dceaf7] bg-[#f4f9fe] text-[#111111]/80 hover:border-accent hover:text-[#0a0a0a]'
+                  }`}
+                >
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-deep" />
+                  {hub.name}
+                </button>
+              )
+            })}
+          </div>
+
+          <div className="inline-flex items-center gap-2.5 self-start rounded-full border border-[#dceaf7] bg-[#f4f9fe] px-4 py-2 text-xs text-[#111111] lg:self-auto">
+            <span className="size-2 shrink-0 animate-pulse rounded-full bg-accent-deep shadow-[0_0_8px_rgba(14,165,233,0.7)]" />
+            <span className="font-semibold text-[#0a0a0a]">
+              {fromName} <span className="text-[#0284c7]">→</span> {toName}
+            </span>
+            <span className="hidden text-[#111111]/30 sm:inline">•</span>
+            <span className="hidden font-medium text-[#0284c7] sm:inline">{liveRoute.pair}</span>
+            <span className="rounded-full bg-ink px-2 py-0.5 font-mono text-[10.5px] font-bold text-accent">
+              {liveRoute.latency}
+            </span>
           </div>
         </Reveal>
       </div>

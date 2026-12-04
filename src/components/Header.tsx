@@ -68,7 +68,7 @@ export function Header({
   const menuRef = useRef<HTMLSpanElement>(null)
   const brandSpring = useRef<SpringInstance<{ scale: number }> | null>(null)
   const menuSpring = useRef<SpringInstance<{ scale: number }> | null>(null)
-  const isDark = activePage === 'pricing' || activePage === 'team'
+  const isDark = activePage === 'pricing'
 
   useEffect(() => {
     const bSp = createSpring({ scale: 1 }, { tension: 350, friction: 20 }, (v) => {
