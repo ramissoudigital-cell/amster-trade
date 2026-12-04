@@ -187,7 +187,7 @@ export function TermsPage({
           {/* Desktop Sticky Sidebar Table of Contents (>= 1024px) */}
           <aside
             aria-label="Sommaire des 8 articles"
-            className="hidden rounded-card-sm border border-line bg-surface p-6 lg:sticky lg:top-8 lg:col-span-4 lg:block"
+            className="hidden rounded-card-sm border border-line bg-surface p-6 lg:sticky lg:top-24 lg:col-span-4 lg:block"
           >
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-accent-deep">Les 8 Articles</p>
             <p className="mt-1 text-xs text-muted">Mise à jour : 4 Juin 2026</p>

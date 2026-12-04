@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { PageRoute } from '../App'
 import { canHover, createSpring, type SpringInstance } from '../lib/spring'
 import { BrandLogoBadge, GridIcon } from './Icons'
@@ -29,10 +29,10 @@ function NavHoverButton({
   const toneClass = dark
     ? active
       ? 'font-semibold text-accent'
-      : 'font-medium text-white/78 hover:text-white'
+      : 'font-medium text-white/80 hover:text-white'
     : active
       ? 'font-semibold text-[#0284c7]'
-      : 'font-medium text-[#111111]/78 hover:text-[#111111]'
+      : 'font-medium text-[#111111]/80 hover:text-[#111111]'
 
   return (
     <button
@@ -64,11 +64,22 @@ export function Header({
   onOpenMenu: () => void
 }) {
   const clock = useLiveClock()
+  const [scrolled, setScrolled] = useState(false)
   const brandRef = useRef<HTMLSpanElement>(null)
   const menuRef = useRef<HTMLSpanElement>(null)
   const brandSpring = useRef<SpringInstance<{ scale: number }> | null>(null)
   const menuSpring = useRef<SpringInstance<{ scale: number }> | null>(null)
   const isDark = activePage === 'pricing'
+
+  useEffect(() => {
+    const onScroll = () => {
+      const next = window.scrollY > 18
+      setScrolled((prev) => (prev !== next ? next : prev))
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     const bSp = createSpring({ scale: 1 }, { tension: 350, friction: 20 }, (v) => {
@@ -85,10 +96,18 @@ export function Header({
     }
   }, [])
 
+  const barSurfaceClass = scrolled
+    ? isDark
+      ? 'border-b border-white/12 bg-[#030712]/86 shadow-[0_10px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl'
+      : 'border-b border-[#dce8f4]/85 bg-white/88 shadow-[0_8px_28px_rgba(15,23,42,0.07)] backdrop-blur-xl'
+    : 'border-b border-transparent bg-transparent'
+
+  const barPadClass = scrolled ? 'py-2.5 sm:py-3.5' : 'py-3.5 sm:py-6'
+
   return (
-    <header className="absolute inset-x-0 top-0 z-30">
+    <header className={`fixed inset-x-0 top-0 z-30 transition-[background-color,border-color,box-shadow] duration-300 ${barSurfaceClass}`}>
       <Reveal ready={ready} scrollTrigger={false} y={-14} delay={150}>
-        <div className="shell flex items-center justify-between gap-3 px-4 py-3.5 sm:gap-4 sm:px-8 sm:py-6">
+        <div className={`shell flex items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:gap-4 sm:px-8 ${barPadClass}`}>
           {/* Left: Brand */}
           <button
             type="button"
@@ -162,7 +181,7 @@ export function Header({
               className={`hidden items-center gap-3 rounded-control px-3.5 py-2 text-xs backdrop-blur-sm md:inline-flex ${
                 isDark
                   ? 'border border-white/20 bg-white/10 text-white/80'
-                  : 'border border-white/75 bg-white/68 text-[#111111]/70'
+                  : 'border border-[#dce8f4] bg-white/80 text-[#111111]/70'
               }`}
             >
               <span
@@ -191,7 +210,7 @@ export function Header({
               className={`rounded-control backdrop-blur-sm transition-colors ${
                 isDark
                   ? 'border border-white/20 bg-white/10 text-white hover:bg-white/18'
-                  : 'border border-white/75 bg-white/68 text-[#111111] hover:bg-white/92'
+                  : 'border border-[#dce8f4] bg-white/85 text-[#111111] hover:border-accent hover:bg-white'
               }`}
             >
               <span

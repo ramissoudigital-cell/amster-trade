@@ -229,7 +229,7 @@ export function PrivacyPage({ onBackHome }: { onBackHome: () => void }) {
           {/* Desktop Sticky Sidebar Table of Contents (>= 1024px) */}
           <aside
             aria-label="Sommaire des 14 articles"
-            className="hidden rounded-card-sm border border-line bg-surface p-6 lg:sticky lg:top-8 lg:col-span-4 lg:block"
+            className="hidden rounded-card-sm border border-line bg-surface p-6 lg:sticky lg:top-24 lg:col-span-4 lg:block"
           >
             <p className="text-xs font-bold uppercase tracking-[0.06em] text-accent-deep">Les 14 Articles</p>
             <ul className="mt-4 flex flex-col gap-2 text-sm">
