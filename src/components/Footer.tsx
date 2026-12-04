@@ -330,12 +330,14 @@ export function Footer({
           </div>
         </div>
 
-        {/* Watermark */}
+        {/* Full-Width Unclipped Brand Watermark (100% legible on Mobile & Desktop) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none select-none absolute inset-x-0 -bottom-5 z-0 text-center font-bold leading-none tracking-[-0.03em] whitespace-nowrap text-watermark text-accent/[0.07]"
+          className="pointer-events-none select-none px-3 pt-4 pb-2 text-center font-extrabold leading-none tracking-[-0.035em] whitespace-nowrap sm:px-6 sm:pt-6 sm:pb-3"
         >
-          AMSTER-TRADE
+          <span className="inline-block bg-linear-to-b from-white/28 via-accent/24 to-accent/6 bg-clip-text text-[clamp(1.65rem,10.8vw,10.25rem)] text-transparent">
+            AMSTER-TRADE
+          </span>
         </div>
       </div>
 

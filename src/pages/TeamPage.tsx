@@ -9,14 +9,24 @@ const TEAM_MEMBERS = [
     role: 'CEO & Fondateur',
     idLabel: 'AMSter-Trade ID',
     idValue: '0001 • ER • CEO',
+    theme: 'light' as const,
+    tint: '#C8DFFC',
+    statusColor: '#0284c7',
+    accentBar: '#38bdf8',
+    bio: "Leader visionnaire à la tête d'AMSter-Trade, porté par une mission claire : démocratiser l'apprentissage du trading grâce à la simulation 100 % virtuelle.",
   },
   {
     badge: 'Présidence',
-    status: 'Direction',
+    status: 'Exécutif',
     name: 'Samakassi Zoumana',
     role: 'Président Exécutif',
     idLabel: 'AMSter-Trade ID',
     idValue: '0002 • SZ • EXEC',
+    theme: 'dark' as const,
+    tint: '#DCEBFF',
+    statusColor: '#38bdf8',
+    accentBar: '#0f172a',
+    bio: "Assure la présidence exécutive, la gouvernance stratégique et la coordination globale d'AMSter-Trade pour garantir l'excellence de l'organisation.",
   },
   {
     badge: 'Opérations',
@@ -25,14 +35,24 @@ const TEAM_MEMBERS = [
     role: 'Directeur Général',
     idLabel: 'AMSter-Trade ID',
     idValue: '0003 • PN • DG',
+    theme: 'light' as const,
+    tint: '#F5E4C3',
+    statusColor: '#b45309',
+    accentBar: '#d97706',
+    bio: 'Supervise la direction générale et les opérations quotidiennes afin de garantir un service fluide, fiable et irréprochable pour toute notre communauté.',
   },
   {
-    badge: 'Exécutif',
-    status: 'Direction',
+    badge: 'Stratégie',
+    status: 'Vice-Présidence',
     name: "N'Guessan Kouassi",
     role: 'Vice-Président Exécutif',
     idLabel: 'AMSter-Trade ID',
     idValue: '0004 • NK • VPE',
+    theme: 'light' as const,
+    tint: '#D9D2FA',
+    statusColor: '#6d28d9',
+    accentBar: '#7c3aed',
+    bio: "Accompagne la présidence exécutive dans le pilotage stratégique, le développement des programmes éducatifs et la croissance durable d'AMSter-Trade.",
   },
 ] as const
 
@@ -91,7 +111,7 @@ export function TeamPage({ onBackHome }: { onBackHome: () => void }) {
         </div>
       </div>
 
-      {/* Clean Open White Background + 4 ReflectiveCard (#C8DFFC) Leaders */}
+      {/* Clean Open White Background + 4 Distinct Metallic ReflectiveCards + Role Descriptions Below */}
       <div className="shell px-4 pt-14 sm:px-8 sm:pt-20">
         <div className="mb-8 flex flex-col items-start gap-3 sm:mb-12">
           <Eyebrow bordered>Direction &amp; Leadership</Eyebrow>
@@ -100,41 +120,61 @@ export function TeamPage({ onBackHome }: { onBackHome: () => void }) {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 items-stretch gap-7 sm:grid-cols-2 xl:grid-cols-4">
           {TEAM_MEMBERS.map((member) => (
-            <ReflectiveCard
-              key={member.idValue}
-              name={member.name}
-              role={member.role}
-              badge={member.badge}
-              status={member.status}
-              statusColor="#0284c7"
-              idLabel={member.idLabel}
-              idValue={member.idValue}
-              webcam={false}
-              theme="light"
-              tint="#C8DFFC"
-              metalness={1}
-              roughness={0.3}
-              blurStrength={6}
-              shine={1}
-              glare={0.5}
-              grayscale={1}
-              warp={0.6}
-              warpScale={1}
-              bevel={3}
-              tiltStrength={12}
-              radius={24}
-              width="100%"
-              height={460}
-              enableTilt
-              intro
-            />
+            <div key={member.idValue} className="flex w-full flex-col gap-3.5">
+              <ReflectiveCard
+                name={member.name}
+                role={member.role}
+                badge={member.badge}
+                status={member.status}
+                statusColor={member.statusColor}
+                idLabel={member.idLabel}
+                idValue={member.idValue}
+                webcam={false}
+                theme={member.theme}
+                tint={member.tint}
+                metalness={1}
+                roughness={0.3}
+                blurStrength={6}
+                shine={1}
+                glare={0.5}
+                grayscale={1}
+                warp={0.6}
+                warpScale={1}
+                bevel={3}
+                tiltStrength={12}
+                radius={24}
+                width="100%"
+                height={440}
+                enableTilt
+                intro
+              />
+
+              {/* Role Description Block Below Each Card */}
+              <div className="flex flex-1 flex-col justify-between rounded-[1.25rem] border border-[#e3edf7] bg-[#f8fbff] p-4 sm:p-5">
+                <div>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: member.accentBar }}
+                    />
+                    <span className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#0a0a0a]">
+                      {member.role}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[#111111]/72 sm:text-[13.5px]">
+                    {member.bio}
+                  </p>
+                </div>
+              </div>
+            </div>
           ))}
         </div>
 
         {/* Mission Banner */}
-        <div className="mt-10 grid grid-cols-1 gap-8 rounded-[1.5rem] border border-line bg-surface p-6 sm:mt-14 sm:gap-10 sm:rounded-card sm:p-12 lg:grid-cols-12 lg:items-center">
+        <div className="mt-12 grid grid-cols-1 gap-8 rounded-[1.5rem] border border-line bg-surface p-6 sm:mt-16 sm:gap-10 sm:rounded-card sm:p-12 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <Eyebrow>Notre philosophie</Eyebrow>
             <h2 className="mt-3 text-2xl font-semibold leading-[1.14] tracking-[-0.02em] text-[#111111] sm:text-4xl">

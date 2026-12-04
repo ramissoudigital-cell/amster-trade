@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { LogoMark } from './Icons'
 import './ReflectiveCard.css'
 
 const THEMES: Record<'dark' | 'light', Record<string, string>> = {
@@ -653,29 +654,6 @@ function CheckmarkBadgeIcon() {
   )
 }
 
-function FingerPrintSvgIcon() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M12 11v4c0 2-1 4-2.5 5.5" />
-      <path d="M8.5 11.5c0-1.9 1.6-3.5 3.5-3.5s3.5 1.6 3.5 3.5v3c0 1.8-.6 3.5-1.8 5" />
-      <path d="M8.5 14.5c0 1.5-.6 3-1.7 4.2" />
-      <path d="M5.5 12a6.5 6.5 0 0 1 13 0v2.2c0 1.4-.3 2.8-1 4" />
-      <path d="M5.5 15.2c-.2.9-.6 1.8-1.2 2.6" />
-      <path d="M3 10.5a9.5 9.5 0 0 1 18 0" />
-    </svg>
-  )
-}
-
 export interface ReflectiveCardProps {
   name?: string
   role?: string
@@ -1154,6 +1132,7 @@ function ReflectiveCardImpl({
   const corner = Math.max(0, radius)
   const cardStyle = {
     ...THEMES[palette],
+    ...(palette === 'light' ? { '--rc-base': tint } : {}),
     '--rc-width': toPx(width),
     '--rc-height': toPx(height),
     '--rc-radius': `${corner}px`,
@@ -1195,8 +1174,8 @@ function ReflectiveCardImpl({
                     {idLabel && <span className="reflective-card__label">{idLabel}</span>}
                     {idValue && <span className="reflective-card__value">{idValue}</span>}
                   </div>
-                  <span className="reflective-card__tile">
-                    <FingerPrintSvgIcon />
+                  <span className="reflective-card__tile" aria-label="AMSter-Trade">
+                    <LogoMark className="text-[1.45rem]" />
                   </span>
                 </div>
               )}
