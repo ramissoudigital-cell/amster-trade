@@ -226,7 +226,7 @@ export function Hero({
       {/* Subtle Studio Cyclorama Edge Vignette */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.45),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.3),transparent_55%)]"
       />
 
       {/* Giant Translucent Watermark (z-1 behind 3D canvas z-2) */}
@@ -234,7 +234,7 @@ export function Hero({
         ready={ready}
         scrollTrigger={false}
         y={20}
-        toOpacity={0.38}
+        toOpacity={0.52}
         tension={120}
         friction={30}
         delay={300}
