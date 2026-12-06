@@ -54,14 +54,91 @@ export const CORE_APP_SCREENS: readonly AppScreenItem[] = [
   },
 ]
 
-export const SCREEN_BY_SLUG: Partial<Record<FeatureSlug, AppScreenItem>> = {
+export const AI_APP_SCREENS: readonly AppScreenItem[] = [
+  {
+    id: 'ai-signals',
+    tab: 'Signaux IA',
+    title: 'Signaux IA Temps Réel & Audit R:R',
+    caption: 'Niveaux Entrée IA, TP1, TP2 et Stop-Loss sur graphique avec Radar MTF (15m, 1H, 4H) et Win Rate 30j.',
+    src: './screens/ai-signals.png',
+    slug: 'ai-signals',
+  },
+  {
+    id: 'ai-scanner',
+    tab: 'Scanner 2s',
+    title: 'Scanner Automatique (540 Marchés)',
+    caption: 'Balayage live toutes les 2s des cassures, figures, baleines et divergences avec synthèse IA détaillée.',
+    src: './screens/ai-scanner.png',
+    slug: 'ai-scanner',
+  },
+  {
+    id: 'ai-screener',
+    tab: 'Screener IA',
+    title: 'Screener IA Avancé & Score /100',
+    caption: 'Notation algorithmique combinant RSI, RVOL, ADX, Order Blocks 4H et carnet d’ordres OBI.',
+    src: './screens/ai-screener.png',
+    slug: 'ai-screener',
+  },
+  {
+    id: 'ai-backtesting',
+    tab: 'Backtesting',
+    title: 'Backtesting IA & Auto-Tune Quant',
+    caption: 'Test historique EMA Cross / SuperTrend avec Profit Factor, Max Drawdown, ratios Sharpe & Sortino.',
+    src: './screens/ai-backtesting.png',
+    slug: 'ai-backtesting',
+  },
+  {
+    id: 'ai-predictions',
+    tab: 'Prévisions IA',
+    title: 'Explication Graphique & Cône 4H',
+    caption: 'Objectifs de prix probabilistes, cône de trajectoire multi-périodes, Momentum & Flux et Cascade R:R.',
+    src: './screens/ai-predictions.png',
+    slug: 'ai-predictions',
+  },
+]
+
+export const SCREEN_BY_SLUG: Record<FeatureSlug, AppScreenItem> = {
   'simulator-overview': CORE_APP_SCREENS[0],
   'explorer-live-news': CORE_APP_SCREENS[1],
   'terminal-34-styles': CORE_APP_SCREENS[2],
-  'orders-long-short': CORE_APP_SCREENS[2],
+  'orders-long-short': {
+    ...CORE_APP_SCREENS[2],
+    tab: 'Trade & Ordres',
+    title: 'Passage d’Ordres Long / Short & Positions',
+  },
   'wallet-10k-card': CORE_APP_SCREENS[3],
   'amster-card-rewards': CORE_APP_SCREENS[4],
-  'security-11-settings': CORE_APP_SCREENS[4],
+  'security-11-settings': {
+    ...CORE_APP_SCREENS[4],
+    tab: 'Profil & Réglages',
+    title: 'Mon Compte, Notifications & Paramètres',
+  },
+  'ai-quant-suite': AI_APP_SCREENS[0],
+  'ai-signals': AI_APP_SCREENS[0],
+  'ai-scanner': AI_APP_SCREENS[1],
+  'ai-screener': AI_APP_SCREENS[2],
+  'ai-backtesting': AI_APP_SCREENS[3],
+  'ai-predictions': AI_APP_SCREENS[4],
+  'jardel-3d-guides': {
+    ...AI_APP_SCREENS[1],
+    tab: 'Analyse Guidée',
+    title: 'Lecture Pédagogique & Guides Contextuels',
+  },
+  'plan-standard': {
+    ...CORE_APP_SCREENS[2],
+    tab: 'AMSter+ Starter',
+    title: 'Terminal Pro 16 Styles & 20 Alertes',
+  },
+  'plan-pro': {
+    ...AI_APP_SCREENS[2],
+    tab: 'AMSter+ Pro',
+    title: 'Screener IA, Scanner Live & SMC',
+  },
+  'plan-institutional': {
+    ...AI_APP_SCREENS[3],
+    tab: 'AMSter+ Elite',
+    title: 'Backtesting Auto-Tune, Signaux IA & 33/33',
+  },
 }
 
 export function PhoneFrame({

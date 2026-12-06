@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import type { FeatureSlug } from '../data/featureCatalog'
 import { ArrowRightIcon } from './Icons'
-import { CORE_APP_SCREENS, PhoneFrame } from './PhoneFrame'
+import { AI_APP_SCREENS, CORE_APP_SCREENS, PhoneFrame } from './PhoneFrame'
 import { Eyebrow, LineReveal, PillButton, Reveal } from './Primitives'
+
+type ShowcaseDeck = 'core' | 'ai'
 
 export function AppScreensShowcase({
   ready,
@@ -11,12 +13,21 @@ export function AppScreensShowcase({
   ready: boolean
   onOpenFeature: (slug: FeatureSlug) => void
 }) {
-  // Default spotlight on the central "Trade" chart screen (index 2)
+  const [deck, setDeck] = useState<ShowcaseDeck>('core')
+  // Default spotlight on the central phone (index 2)
   const [activeIdx, setActiveIdx] = useState(2)
-  const activeScreen = CORE_APP_SCREENS[activeIdx]
+
+  const screens = deck === 'core' ? CORE_APP_SCREENS : AI_APP_SCREENS
+  const activeScreen = screens[activeIdx] ?? screens[0]
+
+  const switchDeck = (nextDeck: ShowcaseDeck) => {
+    if (nextDeck === deck) return
+    setDeck(nextDeck)
+    setActiveIdx(2)
+  }
 
   const stepScreen = (delta: number) => {
-    setActiveIdx((prev) => (prev + delta + CORE_APP_SCREENS.length) % CORE_APP_SCREENS.length)
+    setActiveIdx((prev) => (prev + delta + screens.length) % screens.length)
   }
 
   return (
@@ -36,7 +47,7 @@ export function AppScreensShowcase({
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <Reveal ready={ready} y={12}>
             <Eyebrow bordered live>
-              Interface Mobile Officielle · 5 Espaces Clés
+              Interface Mobile Officielle · 10 Écrans Réels
             </Eyebrow>
           </Reveal>
 
@@ -50,19 +61,47 @@ export function AppScreensShowcase({
 
           <Reveal ready={ready} y={12} delay={180}>
             <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-[#111111]/68 sm:text-base">
-              Une interface claire, fluide et pensée pour l&apos;apprentissage : passez en un geste de vos marchés
-              favoris au terminal graphique, à l&apos;actualité en direct et à votre portefeuille démo.
+              Explorez les 5 onglets principaux de navigation ainsi que les 5 moteurs d&apos;analyse IA en direct, puis
+              cliquez sur n&apos;importe quel écran pour ouvrir l&apos;explication complète de la fonctionnalité.
             </p>
           </Reveal>
 
-          {/* Interactive 5-Tab Switcher (Mirrors Real App Bottom Bar: Accueil · News · Trade · Wallet · Profil) */}
-          <Reveal ready={ready} y={14} delay={240} className="mt-7 max-w-full">
+          {/* Deck Mode Switcher (Onglets Principaux vs Moteurs IA) */}
+          <Reveal ready={ready} y={14} delay={210} className="mt-6">
+            <div className="inline-flex items-center gap-1 rounded-full border border-[#d6e7f7] bg-[#eff6fe] p-1">
+              <button
+                type="button"
+                onClick={() => switchDeck('core')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:px-5 ${
+                  deck === 'core'
+                    ? 'bg-white text-[#0a0a0a] shadow-xs'
+                    : 'text-[#111111]/65 hover:text-[#111111]'
+                }`}
+              >
+                Onglets Principaux (5)
+              </button>
+              <button
+                type="button"
+                onClick={() => switchDeck('ai')}
+                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:px-5 ${
+                  deck === 'ai'
+                    ? 'bg-white text-[#0284c7] shadow-xs'
+                    : 'text-[#111111]/65 hover:text-[#111111]'
+                }`}
+              >
+                Moteurs IA &amp; Quant (5)
+              </button>
+            </div>
+          </Reveal>
+
+          {/* Interactive 5-Screen Switcher */}
+          <Reveal ready={ready} y={14} delay={250} className="mt-3.5 max-w-full">
             <div
               role="tablist"
-              aria-label="Écrans principaux de l'application"
+              aria-label="Sélection d'écran mobile"
               className="inline-flex max-w-full items-center gap-1.5 overflow-x-auto rounded-full border border-[#d8e8f8] bg-white/90 p-1.5 shadow-[0_10px_30px_rgba(15,23,42,0.06)] backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
-              {CORE_APP_SCREENS.map((item, idx) => {
+              {screens.map((item, idx) => {
                 const active = idx === activeIdx
                 return (
                   <button
@@ -88,7 +127,7 @@ export function AppScreensShowcase({
         {/* DESKTOP (>= 1024px): Panoramic 5-Phone Perspective Studio Fan */}
         <Reveal ready={ready} y={36} delay={260} className="mt-14 hidden lg:block">
           <div className="mx-auto grid max-w-[82rem] grid-cols-5 items-center gap-5 xl:gap-7">
-            {CORE_APP_SCREENS.map((screen, idx) => {
+            {screens.map((screen, idx) => {
               const offset = idx - activeIdx
               const isFocus = idx === activeIdx
               const distance = Math.abs(offset)

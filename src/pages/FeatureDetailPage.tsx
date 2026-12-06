@@ -18,12 +18,18 @@ export function FeatureDetailPage({
   const data = FEATURE_CATALOG[slug] ?? FEATURE_CATALOG['simulator-overview']
   const matchedScreen = SCREEN_BY_SLUG[slug]
 
+  let screenCardCounter = 0
+
   return (
     <section aria-label={data.title} className="bg-white pb-16 sm:pb-24">
-      {/* Solo Hero (2-column with real app PhoneFrame when matchedScreen is available) */}
+      {/* Solo Hero (2-column with real app White Ceramic PhoneFrame) */}
       <div className="solo-cyclorama rounded-b-[1.5rem] pt-22 pb-12 sm:rounded-b-card sm:pt-32 sm:pb-20">
         <div className="shell grid grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12">
-          <div className={`flex flex-col items-start gap-4 sm:gap-5 ${matchedScreen ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'}`}>
+          <div
+            className={`flex flex-col items-start gap-4 sm:gap-5 ${
+              matchedScreen ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'
+            }`}
+          >
             <button
               type="button"
               onClick={onBack}
@@ -63,8 +69,8 @@ export function FeatureDetailPage({
                   interactive={false}
                 />
               </div>
-              <span className="mt-3 rounded-full border border-white/85 bg-white/80 px-3.5 py-1 text-[11px] font-semibold text-[#0284c7] backdrop-blur-md">
-                Capture réelle · Onglet {matchedScreen.tab}
+              <span className="mt-3 rounded-full border border-white/85 bg-white/85 px-3.5 py-1 text-[11px] font-semibold text-[#0284c7] shadow-xs backdrop-blur-md">
+                Capture réelle · {matchedScreen.tab}
               </span>
             </div>
           )}
@@ -92,35 +98,112 @@ export function FeatureDetailPage({
           </h2>
         </div>
 
-        {/* 2x2 Architectural White Cards */}
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 sm:gap-6">
-          {data.blocks.map((block) => (
-            <article
-              key={block.code}
-              className="flex flex-col justify-between gap-5 rounded-[1.5rem] border border-[#dce9f5] bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.05)] sm:rounded-card sm:p-8"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="rounded-full border border-[#d8eaf8] bg-[#f0f8ff] px-3 py-1 font-mono text-xs font-bold text-[#0284c7]">
-                    {block.code}
-                  </span>
-                  <LogoMark className="text-lg text-[#0a0a0a]/80" />
+        {/* Architectural White Cards (Studio Split Showcase when block.screen is present) */}
+        <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2">
+          {data.blocks.map((block) => {
+            if (block.screen) {
+              const isReversed = screenCardCounter % 2 === 1
+              screenCardCounter += 1
+              const canJump = Boolean(block.screen.targetSlug && block.screen.targetSlug !== slug)
+
+              return (
+                <article
+                  key={block.code}
+                  className="grid grid-cols-1 items-center gap-7 rounded-[1.5rem] border border-[#dce9f5] bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.05)] sm:rounded-card sm:p-8 md:col-span-2 lg:grid-cols-12 lg:gap-10 lg:p-10"
+                >
+                  {/* Text Explanation Column */}
+                  <div className={`flex flex-col justify-between lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
+                    <div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="rounded-full border border-[#d8eaf8] bg-[#f0f8ff] px-3 py-1 font-mono text-xs font-bold text-[#0284c7]">
+                          {block.code}
+                        </span>
+                        <LogoMark className="text-lg text-[#0a0a0a]/80" />
+                      </div>
+
+                      <h3 className="mt-4 text-xl font-bold tracking-[-0.015em] text-[#0a0a0a] sm:text-2xl lg:text-[1.65rem]">
+                        {block.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#111111]/70 sm:text-base">{block.desc}</p>
+
+                      <ul className="mt-5 flex flex-col gap-3 border-t border-[#ebf2f9] pt-5 text-xs leading-relaxed text-[#111111]/85 sm:text-sm">
+                        {block.bullets.map((b) => (
+                          <li key={b} className="flex items-start gap-2.5">
+                            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-deep" />
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    {canJump && block.screen.targetSlug && (
+                      <div className="mt-6 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onSelectFeature(block.screen!.targetSlug!)}
+                          className="inline-flex items-center gap-2 rounded-full border border-[#d6e7f7] bg-[#f6faff] px-4 py-2 text-xs font-semibold text-[#0284c7] transition-all hover:border-accent hover:bg-[#eaf4ff]"
+                        >
+                          <span>Ouvrir la fiche complète de ce module</span>
+                          <ArrowRightIcon />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Respective App Screenshot in Ceramic White PhoneFrame */}
+                  <div
+                    className={`flex flex-col items-center justify-center rounded-[1.35rem] border border-[#e3eef9] bg-linear-to-b from-[#f2f8ff] via-[#f9fcff] to-white px-5 py-7 sm:px-8 sm:py-8 lg:col-span-5 ${
+                      isReversed ? 'lg:order-1' : 'lg:order-2'
+                    }`}
+                  >
+                    <div className="w-[12.25rem] sm:w-[13.75rem]">
+                      <PhoneFrame
+                        src={block.screen.src}
+                        alt={`Capture mobile — ${block.title}`}
+                        elevated
+                        onClick={
+                          canJump && block.screen.targetSlug
+                            ? () => onSelectFeature(block.screen!.targetSlug!)
+                            : undefined
+                        }
+                      />
+                    </div>
+                    <span className="mt-4 rounded-full border border-[#dceaf8] bg-white px-3.5 py-1 text-center text-[11px] font-semibold text-[#0284c7] shadow-2xs">
+                      {block.screen.label}
+                    </span>
+                  </div>
+                </article>
+              )
+            }
+
+            return (
+              <article
+                key={block.code}
+                className="flex flex-col justify-between gap-5 rounded-[1.5rem] border border-[#dce9f5] bg-white p-6 shadow-[0_12px_36px_rgba(15,23,42,0.05)] sm:rounded-card sm:p-8"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="rounded-full border border-[#d8eaf8] bg-[#f0f8ff] px-3 py-1 font-mono text-xs font-bold text-[#0284c7]">
+                      {block.code}
+                    </span>
+                    <LogoMark className="text-lg text-[#0a0a0a]/80" />
+                  </div>
+
+                  <h3 className="mt-4 text-xl font-bold tracking-[-0.015em] text-[#0a0a0a] sm:text-2xl">{block.title}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#111111]/68">{block.desc}</p>
+
+                  <ul className="mt-5 flex flex-col gap-2.5 border-t border-[#ebf2f9] pt-4 text-xs leading-relaxed text-[#111111]/82 sm:text-sm">
+                    {block.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2.5">
+                        <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-deep" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-
-                <h3 className="mt-4 text-xl font-bold tracking-[-0.015em] text-[#0a0a0a] sm:text-2xl">{block.title}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#111111]/68">{block.desc}</p>
-
-                <ul className="mt-5 flex flex-col gap-2.5 border-t border-[#ebf2f9] pt-4 text-xs leading-relaxed text-[#111111]/82 sm:text-sm">
-                  {block.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5">
-                      <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-deep" />
-                      <span>{b}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </article>
-          ))}
+              </article>
+            )
+          })}
         </div>
 
         {/* 3-Step Practical Workflow */}
@@ -132,7 +215,7 @@ export function FeatureDetailPage({
             </h2>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 sm:gap-6">
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
             {data.steps.map((s) => (
               <div key={s.step} className="rounded-card-sm border border-line bg-white p-5 sm:p-6">
                 <span className="inline-grid size-9 place-items-center rounded-full bg-ink font-mono text-xs font-bold text-accent">
