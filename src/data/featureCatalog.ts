@@ -10,6 +10,7 @@ export type FeatureSlug =
   | 'ai-scanner'
   | 'ai-screener'
   | 'ai-backtesting'
+  | 'multi-asset-compare'
   | 'jardel-3d-guides'
   | 'amster-card-rewards'
   | 'security-11-settings'
@@ -79,8 +80,8 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
           'Mode Bar Replay bougie par bougie pour vous entraîner sur historique',
         ],
         screen: {
-          src: './screens/trade-chart.png',
-          label: 'Terminal Graphique · Chandeliers & Positions',
+          src: './screens/terminal-pro.png',
+          label: 'Terminal Graphique Pro · Échange, Timeframe & Barres',
           targetSlug: 'terminal-34-styles',
         },
       },
@@ -181,26 +182,41 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
     blocks: [
       {
         code: 'CHART · 01',
-        title: 'Les 34 Styles de Visualisation Temps Réel',
-        desc: 'Basculez instantanément entre les représentations classiques, structurelles et institutionnelles avec accès direct aux positions.',
+        title: 'Mode Plein Écran Pro : Échange, Timeframe & 34 Styles de Barres',
+        desc: 'Passez en affichage immersif sans distraction avec le dock rapide Échange, Timeframe et Barres pour basculer entre les 34 représentations.',
         bullets: [
           'Classiques : Bougies japonaises, Bougies creuses, Heikin Ashi, Ligne, Aire, Baseline, OHLC, Renko, Kagi, Point & Figure, Line Break',
           'Analyse Pro & IA : Smart Money Concepts (SMC), SuperTrend AI, Nuage Ichimoku, Radar Baleines, Killzones',
-          'Sélecteur rapide d’unités de temps (1m, 5m, 15m, 30m…), mode plein écran et bascule USD instantanée',
+          'Dock inférieur Pro (Échange • Timeframe • Barres), sélecteur USD et bouton Positions toujours accessible',
         ],
         screen: {
-          src: './screens/trade-chart.png',
-          label: 'Terminal Graphique · Chandeliers 5m & Positions',
+          src: './screens/terminal-pro.png',
+          label: 'Terminal Plein Écran · Échange, Timeframe & Barres (34 Styles)',
         },
       },
       {
         code: 'CHART · 02',
-        title: 'Structures SMC, Supports / Résistances & Overlays',
-        desc: 'Détectez automatiquement les cassures de structure (BOS), Order Blocks et zones clés directement sur vos bougies.',
+        title: 'Vue Standard, Unités Rapides (1m–1M) & Passage d’Ordres',
+        desc: 'Changez d’horizon temporel en un tap et ouvrez instantanément le ticket d’ordre virtuel depuis votre graphique.',
         bullets: [
-          'Tracé automatique des seuils Résistance (RÉS) et Support (SUP) dynamiques',
-          'Lecture algorithmique BOS Haussier/Baissier + Order Block Supply & Demand 4H',
-          '23 stratégies préconfigurées, 46 motifs chartistes et 12 modèles de profils de volume',
+          '9 Timeframes disponibles : 1m, 5m, 15m, 30m, 1H, 4H, 1J, 1S, 1M',
+          'Accès direct au bouton Trade, au basculement plein écran et au suivi des Positions actives',
+          'Flux WebSocket temps réel sur Crypto + simulateur continu Forex, Actions et Matières premières',
+        ],
+        screen: {
+          src: './screens/trade-chart.png',
+          label: 'Vue Standard · Unités 1m/5m/15m/30m & Bouton Trade',
+          targetSlug: 'orders-long-short',
+        },
+      },
+      {
+        code: 'CHART · 03',
+        title: 'Structures SMC, Supports / Résistances & Suite Géométrique',
+        desc: 'Détectez automatiquement les cassures de structure (BOS), Order Blocks et tracez Fibonacci, Gann et Fourches de Schiff.',
+        bullets: [
+          'Tracé automatique des seuils Résistance (RÉS) et Support (SUP) dynamiques + 100+ indicateurs',
+          'Suite complète de dessin : tendances, canaux, Fibonacci (arcs, spirales), Gann et gestionnaire de calques',
+          '23 stratégies préconfigurées, 46 motifs chartistes et 12 profils de volume (Footprint, CVD, Volume Profile HD)',
         ],
         screen: {
           src: './screens/ai-screener.png',
@@ -209,24 +225,19 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
         },
       },
       {
-        code: 'CHART · 03',
-        title: 'Suite Complète de Dessin Géométrique',
-        desc: 'Tracez vos plans de trading avec une précision chirurgicale et organisez vos tracés par calques.',
-        bullets: [
-          'Lignes de tendance, rayons, canaux parallèles et Fourches de Schiff',
-          'Outils complets de Fibonacci (retracements, extensions, arcs, cercles, spirales, fuseaux)',
-          'Outils de Gann (éventails, boîtes, grilles), formes éditables, retournement et gestionnaire de calques',
-        ],
-      },
-      {
         code: 'CHART · 04',
-        title: 'Multi-Chart (2 à 8) & Entraînement Bar Replay',
-        desc: 'Travaillez en multi-unités de temps et rejouez les séances passées pour affiner vos entrées.',
+        title: 'Multi-Chart (2 à 8), Comparaison Multi-Actifs & Bar Replay',
+        desc: 'Synchronisez plusieurs graphiques, confrontez 2 à 6 actifs en simultané et rejouez l’historique bougie par bougie.',
         bullets: [
-          '9 Timeframes : 1m, 5m, 15m, 30m, 1H, 4H, 1J, 1S, 1M',
-          'MultiChartLayout : de 2 à 8 graphiques synchronisés sur le même écran',
-          'Bar Replay : lecture historique bougie par bougie avec contrôle de vitesse',
+          'MultiChartLayout : de 2 à 8 graphiques synchronisés par actif et unité de temps',
+          'Comparaison Multi-Actifs (2 à 6 instruments simultanés) avec paniers Crypto, Tech IA et Forex',
+          'Mode Bar Replay : lecture historique bougie par bougie à vitesse réglable pour s’entraîner sans biais',
         ],
+        screen: {
+          src: './screens/multi-asset-compare.png',
+          label: 'Multi-Actifs · Confrontation Simultanée de 2 à 6 Actifs',
+          targetSlug: 'multi-asset-compare',
+        },
       },
     ],
     steps: [
@@ -247,8 +258,8 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
       },
     ],
     related: [
+      { slug: 'multi-asset-compare', label: 'Comparaison Multi-Actifs (2 à 6)' },
       { slug: 'orders-long-short', label: 'Ordres Long / Short & TP/SL' },
-      { slug: 'ai-scanner', label: 'Scanner Automatique 540 Marchés' },
       { slug: 'ai-backtesting', label: 'Backtesting IA & Replay' },
     ],
   },
@@ -394,11 +405,26 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
       },
       {
         code: 'EXP · 02',
+        title: 'Comparaison Multi-Actifs (2 à 6) & Paniers Thématiques',
+        desc: 'Confrontez simultanément de 2 à 6 instruments pour identifier en un coup d’œil la force relative du marché.',
+        bullets: [
+          'Paniers prêts à l’emploi : Top 4 Crypto, Géants Tech IA (4) et Panier Forex (4)',
+          'Sélection numérotée avec sparkline, prix en direct, variation % et RSI temps réel par actif',
+          'Barre de sélection active (ex. BTC, ETH, XRP) avec modes Confrontation et Analyse Comparative',
+        ],
+        screen: {
+          src: './screens/multi-asset-compare.png',
+          label: 'Comparaison Multi-Actifs · 2 à 6 Instruments en Simultané',
+          targetSlug: 'multi-asset-compare',
+        },
+      },
+      {
+        code: 'EXP · 03',
         title: 'Agrégateur d’Actualités en Direct (News)',
         desc: 'Suivez en continu les catalyseurs macroéconomiques et sectoriels qui animent les marchés mondiaux.',
         bullets: [
           '5 rubriques dédiées : Crypto, Forex, Actions, IA et Communauté avec badge HOT',
-          'Compteurs de lectures, mentions J’aime et sauvegarde instantanée en favoris',
+          'Compteurs de lectures, mentions J’aime et sauvegarde instantanée en favoris Read Later',
           'Lecteur d’article intégré et recherche ciblée sans quitter l’application',
         ],
         screen: {
@@ -407,24 +433,19 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
         },
       },
       {
-        code: 'EXP · 03',
-        title: 'Fiches Actifs Détaillées & Tri Instantané',
-        desc: 'Filtrez, triez et inspectez chaque instrument avant d’ouvrir son graphique technique.',
-        bullets: [
-          'Recherche instantanée par nom ou ticker et tri par performance 24h ou volume',
-          'Fiche détaillée CryptoDetail avec statistiques clés et historique de variation',
-          'Bascule en un tap vers le Terminal Graphique Pro ou le Screener IA',
-        ],
-      },
-      {
         code: 'EXP · 04',
-        title: 'Liste de Lecture Read Later & Veille Structurée',
-        desc: 'Construisez votre propre bibliothèque d’analyses et d’articles pédagogiques.',
+        title: 'Filtrage Algorithmique & Bascule vers le Graphique',
+        desc: 'Passez instantanément de votre veille multi-actifs vers le Screener IA ou le Terminal Graphique Pro.',
         bullets: [
-          'Sauvegarde en un clic dans vos favoris de lecture (Read Later)',
-          'Partage rapide d’articles pertinents pour enrichir votre journal d’étude',
-          'Idéal pour relier actualité macroéconomique et réactions techniques sur graphique',
+          'Recherche instantanée par nom ou ticker et tri par performance ou volume relatif (RVOL)',
+          'Score de Force Algorithmique /100 combinant RSI, RVOL, ADX et carnet OBI',
+          'Ouverture directe sur le Terminal Pro pour préparer votre scénario virtuel',
         ],
+        screen: {
+          src: './screens/ai-screener.png',
+          label: 'Screener IA · Filtrage Multi-Marchés & Score /100',
+          targetSlug: 'ai-screener',
+        },
       },
     ],
     steps: [
@@ -655,8 +676,107 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
     ],
     related: [
       { slug: 'ai-signals', label: 'Fiche dédiée : Signaux IA & R:R' },
-      { slug: 'ai-scanner', label: 'Fiche dédiée : Scanner Live 2s' },
+      { slug: 'multi-asset-compare', label: 'Fiche dédiée : Multi-Actifs (2 à 6)' },
       { slug: 'ai-backtesting', label: 'Fiche dédiée : Backtesting IA' },
+    ],
+  },
+
+  'multi-asset-compare': {
+    slug: 'multi-asset-compare',
+    category: 'Moteur Quant · Comparaison Multi-Actifs, Confrontation & Corrélation',
+    title: 'Comparaison Multi-Actifs (2 à 6) : Confrontation Directe & Paniers IA',
+    subtitle:
+      "Comparez simultanément de 2 à 6 instruments Crypto, Forex et Actions pour isoler la surperformance relative, surveiller les divergences de RSI et éviter les corrélations cachées dans votre portefeuille virtuel.",
+    pills: ['2 à 6 Actifs en Simultané', 'Top 4 Crypto • Géants Tech IA • Panier Forex', 'Confrontation & Analyse Comparative'],
+    metrics: [
+      {
+        label: 'Comparaison Simultanée',
+        value: '2 à 6 Actifs',
+        desc: 'Sélection multi-marchés libre ou paniers thématiques préconfigurés en un clic.',
+      },
+      {
+        label: 'Classes Couvertes',
+        value: '3 Univers',
+        desc: 'Crypto monnaies (capitalisation globale temps réel), Forex et Actions.',
+      },
+      {
+        label: 'Modes d’Étude',
+        value: '2 Moteurs',
+        desc: 'Mode Confrontation directe face-à-face et rapport complet d’Analyse Comparative.',
+      },
+    ],
+    blocks: [
+      {
+        code: 'CMP · 01',
+        title: 'Sélection de 2 à 6 Actifs & Paniers Thématiques Prêts',
+        desc: 'Construisez votre panier comparatif en quelques secondes ou chargez un groupe sectoriel préconfiguré.',
+        bullets: [
+          'Paniers rapides en 1 tap : Top 4 Crypto, Géants Tech IA (4) et Panier Forex (4)',
+          'Cartes enrichies affichant rang de sélection, sparkline, prix actuel, variation % et RSI en direct',
+          'Bandeau récapitulatif flottant (ex. 3/6 actifs comparés) avec boutons Confrontation et Analyse Comparative',
+        ],
+        screen: {
+          src: './screens/multi-asset-compare.png',
+          label: 'Comparaison Multi-Actifs · Sélection 2 à 6, Paniers & Confrontation',
+        },
+      },
+      {
+        code: 'CMP · 02',
+        title: 'Bascule Fluide vers le Terminal Graphique Pro',
+        desc: 'Une fois l’actif leader identifié grâce à l’analyse comparative, ouvrez-le directement sur le Terminal Pro.',
+        bullets: [
+          'Superposition de courbes normalisées (%) pour mesurer la force relative réelle',
+          'Inspection approfondie avec les 34 styles de barres, Timeframes 1m–1M et outils SMC',
+          'Idéal pour sélectionner l’instrument le plus propre techniquement avant un trade démo',
+        ],
+        screen: {
+          src: './screens/terminal-pro.png',
+          label: 'Terminal Pro · Étude Graphique de l’Actif Sélectionné',
+          targetSlug: 'terminal-34-styles',
+        },
+      },
+      {
+        code: 'CMP · 03',
+        title: 'Mode Confrontation & Force Relative RSI',
+        desc: 'Comparez objectivement le momentum, la volatilité et le RSI de chaque actif côte à côte.',
+        bullets: [
+          'Lecture immédiate des écarts de RSI (ex. actif survendu vs actif en accélération)',
+          'Mise en évidence du leader de performance et du retardataire au sein d’un même secteur',
+          'Réinitialisation instantanée du panier pour tester de nouvelles combinaisons inter-marchés',
+        ],
+      },
+      {
+        code: 'CMP · 04',
+        title: 'Matrice de Corrélation & Gestion du Risque Portefeuille',
+        desc: 'Apprenez à diversifier efficacement vos 10 000 $ virtuels sans cumuler le même risque directionnel.',
+        bullets: [
+          'Détection des actifs fortement corrélés évoluant dans le même sens au même moment',
+          'Croisement Crypto / Actions Tech IA / Devises Forex pour observer les rotations macro',
+          'Complément direct des modules Stress Test et What-If d’AMSter-Trade',
+        ],
+      },
+    ],
+    steps: [
+      {
+        step: '01',
+        title: 'Choisissez un panier (Top 4 Crypto, Géants Tech IA, Forex)',
+        desc: 'Ou sélectionnez manuellement de 2 à 6 instruments à travers les onglets de marchés.',
+      },
+      {
+        step: '02',
+        title: 'Lancez Confrontation ou Analyse Comparative',
+        desc: 'Comparez les courbes relatives, les variations % et les niveaux de RSI en simultané.',
+      },
+      {
+        step: '03',
+        title: 'Ouvrez l’actif leader sur le Terminal Pro',
+        desc: 'Affinez votre point d’entrée virtuel sur le graphique plein écran sans aucun risque financier.',
+      },
+    ],
+    related: [
+      { slug: 'terminal-34-styles', label: 'Terminal Pro 34 Styles' },
+      { slug: 'ai-screener', label: 'Screener IA & Score /100' },
+      { slug: 'explorer-live-news', label: 'Explorateur & News Live' },
     ],
   },
 
@@ -1486,24 +1606,24 @@ export const FEATURE_CATALOG: Record<FeatureSlug, FeatureDetailData> = {
           '2 graphiques simultanés (Multi-Graphiques), comparaison multi-actifs et 20 alertes de prix actives',
         ],
         screen: {
-          src: './screens/trade-chart.png',
-          label: 'Starter · Terminal Graphique Pro & Multi-Unités',
+          src: './screens/terminal-pro.png',
+          label: 'Starter · Terminal Pro Plein Écran & 16 Styles',
           targetSlug: 'terminal-34-styles',
         },
       },
       {
         code: 'STR · 02',
-        title: 'Export Avancé des Performances & Portefeuille Démo',
-        desc: 'Suivez rigoureusement vos simulations et exportez votre historique complet.',
+        title: 'Comparaison Multi-Actifs (2 à 6) & Paniers Sectoriels',
+        desc: 'Comparez de 2 à 6 instruments simultanément et suivez rigoureusement vos performances démo.',
         bullets: [
-          'Courbe complète de progression du capital virtuel depuis 10 000 $',
-          'Export avancé des performances et cartes de partage de trades',
-          '7 jours d’essai offerts ($6.99/mois ou $59.99/an) · 100 % simulateur sans courtier',
+          'Comparaison Multi-Actifs débloquée : Top 4 Crypto, Géants Tech IA et Panier Forex',
+          'Modes Confrontation directe et Analyse Comparative avec RSI en temps réel',
+          'Export avancé des performances, cartes de partage et 7j d’essai offerts ($6.99/mois)',
         ],
         screen: {
-          src: './screens/wallet.png',
-          label: 'Starter · Suivi de Performance & Historique Démo',
-          targetSlug: 'wallet-10k-card',
+          src: './screens/multi-asset-compare.png',
+          label: 'Starter · Comparaison Multi-Actifs (2 à 6) Incluse',
+          targetSlug: 'multi-asset-compare',
         },
       },
       {

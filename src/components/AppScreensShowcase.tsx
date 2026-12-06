@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FeatureSlug } from '../data/featureCatalog'
 import { ArrowRightIcon } from './Icons'
-import { AI_APP_SCREENS, CORE_APP_SCREENS, PhoneFrame } from './PhoneFrame'
+import { AI_APP_SCREENS, CORE_APP_SCREENS, PhoneFrame, TERMINAL_APP_SCREENS } from './PhoneFrame'
 import { Eyebrow, LineReveal, PillButton, Reveal } from './Primitives'
 
-type ShowcaseDeck = 'core' | 'ai'
+type ShowcaseDeck = 'core' | 'terminal' | 'ai'
 
 export function AppScreensShowcase({
   ready,
@@ -17,13 +17,14 @@ export function AppScreensShowcase({
   // Default spotlight on the central phone (index 2)
   const [activeIdx, setActiveIdx] = useState(2)
 
-  const screens = deck === 'core' ? CORE_APP_SCREENS : AI_APP_SCREENS
+  const screens =
+    deck === 'core' ? CORE_APP_SCREENS : deck === 'terminal' ? TERMINAL_APP_SCREENS : AI_APP_SCREENS
   const activeScreen = screens[activeIdx] ?? screens[0]
 
   const switchDeck = (nextDeck: ShowcaseDeck) => {
     if (nextDeck === deck) return
     setDeck(nextDeck)
-    setActiveIdx(2)
+    setActiveIdx(nextDeck === 'terminal' ? 0 : 2)
   }
 
   const stepScreen = (delta: number) => {
@@ -47,7 +48,7 @@ export function AppScreensShowcase({
         <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <Reveal ready={ready} y={12}>
             <Eyebrow bordered live>
-              Interface Mobile Officielle · 10 Écrans Réels
+              Interface Mobile Officielle · 12 Captures Réelles
             </Eyebrow>
           </Reveal>
 
@@ -66,30 +67,41 @@ export function AppScreensShowcase({
             </p>
           </Reveal>
 
-          {/* Deck Mode Switcher (Onglets Principaux vs Moteurs IA) */}
-          <Reveal ready={ready} y={14} delay={210} className="mt-6">
-            <div className="inline-flex items-center gap-1 rounded-full border border-[#d6e7f7] bg-[#eff6fe] p-1">
+          {/* Deck Mode Switcher (Onglets Principaux vs Terminal & Multi-Actifs vs Moteurs IA) */}
+          <Reveal ready={ready} y={14} delay={210} className="mt-6 max-w-full">
+            <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-[#d6e7f7] bg-[#eff6fe] p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => switchDeck('core')}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:px-5 ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
                   deck === 'core'
                     ? 'bg-white text-[#0a0a0a] shadow-xs'
                     : 'text-[#111111]/65 hover:text-[#111111]'
                 }`}
               >
-                Onglets Principaux (5)
+                Navigation (5)
+              </button>
+              <button
+                type="button"
+                onClick={() => switchDeck('terminal')}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
+                  deck === 'terminal'
+                    ? 'bg-white text-[#0284c7] shadow-xs'
+                    : 'text-[#111111]/65 hover:text-[#111111]'
+                }`}
+              >
+                Terminal &amp; Multi-Actifs (5)
               </button>
               <button
                 type="button"
                 onClick={() => switchDeck('ai')}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all sm:px-5 ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:px-4 ${
                   deck === 'ai'
                     ? 'bg-white text-[#0284c7] shadow-xs'
                     : 'text-[#111111]/65 hover:text-[#111111]'
                 }`}
               >
-                Moteurs IA &amp; Quant (5)
+                Moteurs IA (5)
               </button>
             </div>
           </Reveal>

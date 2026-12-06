@@ -34,7 +34,7 @@ export const CORE_APP_SCREENS: readonly AppScreenItem[] = [
     title: 'Terminal Graphique & Positions',
     caption: 'Cotations temps réel, unités de temps rapides (1m, 5m, 15m, 30m…), plein écran et passage d’ordres.',
     src: './screens/trade-chart.png',
-    slug: 'terminal-34-styles',
+    slug: 'orders-long-short',
   },
   {
     id: 'wallet',
@@ -51,6 +51,49 @@ export const CORE_APP_SCREENS: readonly AppScreenItem[] = [
     caption: 'Gestion du profil, alertes & signaux, thème clair/sombre, parrainage, récompenses et Ma Carte.',
     src: './screens/profile-account.png',
     slug: 'amster-card-rewards',
+  },
+]
+
+export const TERMINAL_APP_SCREENS: readonly AppScreenItem[] = [
+  {
+    id: 'terminal-pro',
+    tab: 'Terminal Pro',
+    title: 'Terminal Graphique Pro : 34 Styles & Barres',
+    caption: 'Mode plein écran immersif avec dock rapide Échange, Timeframe et Barres pour basculer entre 34 styles.',
+    src: './screens/terminal-pro.png',
+    slug: 'terminal-34-styles',
+  },
+  {
+    id: 'multi-asset',
+    tab: 'Multi-Actifs',
+    title: 'Comparaison Multi-Actifs (2 à 6)',
+    caption: 'Paniers Top 4 Crypto, Géants Tech IA et Forex avec RSI temps réel, Confrontation et Analyse Comparative.',
+    src: './screens/multi-asset-compare.png',
+    slug: 'multi-asset-compare',
+  },
+  {
+    id: 'trade-fast',
+    tab: 'Ordres & 5m',
+    title: 'Passage d’Ordres & Suivi des Positions',
+    caption: 'Sélecteur rapide 1m / 5m / 15m / 30m, bascule USD et accès immédiat au ticket d’ordre Long / Short.',
+    src: './screens/trade-chart.png',
+    slug: 'orders-long-short',
+  },
+  {
+    id: 'smc-levels',
+    tab: 'Structure SMC',
+    title: 'Supports, Résistances & Order Blocks',
+    caption: 'Tracé automatique des zones RÉS / SUP, cassures BOS 4H et jauge de Force Algorithmique.',
+    src: './screens/ai-screener.png',
+    slug: 'ai-screener',
+  },
+  {
+    id: 'replay-quant',
+    tab: 'Replay & B/S',
+    title: 'Signaux B/S sur Bougies & Replay',
+    caption: 'Visualisation historique des points d’entrée (▲ B) et de sortie (✓ TP) avec courbe d’équité.',
+    src: './screens/ai-backtesting.png',
+    slug: 'ai-backtesting',
   },
 ]
 
@@ -100,7 +143,8 @@ export const AI_APP_SCREENS: readonly AppScreenItem[] = [
 export const SCREEN_BY_SLUG: Record<FeatureSlug, AppScreenItem> = {
   'simulator-overview': CORE_APP_SCREENS[0],
   'explorer-live-news': CORE_APP_SCREENS[1],
-  'terminal-34-styles': CORE_APP_SCREENS[2],
+  'terminal-34-styles': TERMINAL_APP_SCREENS[0],
+  'multi-asset-compare': TERMINAL_APP_SCREENS[1],
   'orders-long-short': {
     ...CORE_APP_SCREENS[2],
     tab: 'Trade & Ordres',
@@ -125,9 +169,9 @@ export const SCREEN_BY_SLUG: Record<FeatureSlug, AppScreenItem> = {
     title: 'Lecture Pédagogique & Guides Contextuels',
   },
   'plan-standard': {
-    ...CORE_APP_SCREENS[2],
+    ...TERMINAL_APP_SCREENS[0],
     tab: 'AMSter+ Starter',
-    title: 'Terminal Pro 16 Styles & 20 Alertes',
+    title: 'Terminal Pro 16 Styles & Multi-Actifs',
   },
   'plan-pro': {
     ...AI_APP_SCREENS[2],

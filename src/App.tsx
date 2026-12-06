@@ -32,6 +32,7 @@ const DETAIL_CURTAIN_LABELS: Record<FeatureSlug, string> = {
   'ai-scanner': 'Scanner Automatique • 540 Marchés',
   'ai-screener': 'Screener IA • Score /100',
   'ai-backtesting': 'Backtesting IA • Auto-Tune',
+  'multi-asset-compare': 'Comparaison Multi-Actifs (2 à 6)',
   'jardel-3d-guides': 'Compagnon 3D « Jardel »',
   'amster-card-rewards': 'Ma AMSter-Carte 3D & XP',
   'security-11-settings': 'Sécurité PIN & 11 Paramètres',
