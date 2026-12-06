@@ -117,34 +117,34 @@ export function PhoneFrame({
         />
       )}
 
-      {/* Sculpted Titanium / Obsidian Slim Hardware Bezel */}
+      {/* Sculpted Ceramic White / Silver-Pearl Slim Hardware Bezel */}
       <div
-        className={`relative rounded-[2.25rem] bg-linear-to-b from-[#1e2433] via-[#0d111a] to-[#080b12] p-[6px] sm:rounded-[2.5rem] sm:p-[7.5px] ${
+        className={`relative rounded-[2.25rem] bg-linear-to-b from-white via-[#fafdff] to-[#edf4fc] p-[6px] sm:rounded-[2.5rem] sm:p-[8px] ${
           elevated
-            ? 'shadow-[0_34px_80px_-16px_rgba(15,23,42,0.36),0_12px_30px_-8px_rgba(14,165,233,0.22),0_0_0_1px_rgba(56,189,248,0.45)]'
-            : 'shadow-[0_24px_56px_-16px_rgba(15,23,42,0.24),0_6px_18px_-6px_rgba(15,23,42,0.12),0_0_0_1px_rgba(203,213,225,0.55)]'
+            ? 'shadow-[0_32px_72px_-16px_rgba(15,23,42,0.18),0_12px_30px_-8px_rgba(14,165,233,0.18),0_0_0_1px_rgba(186,214,242,0.9),inset_0_1.5px_1px_#ffffff]'
+            : 'shadow-[0_22px_50px_-16px_rgba(15,23,42,0.14),0_6px_18px_-6px_rgba(15,23,42,0.06),0_0_0_1px_rgba(212,226,242,0.95),inset_0_1.5px_1px_#ffffff]'
         }`}
       >
-        {/* Subtle Left & Right Titanium Hardware Buttons */}
+        {/* Subtle Left & Right Silver-White Hardware Buttons */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[20%] -left-[2px] h-6 w-[2px] rounded-l-sm bg-[#64748b]/65"
+          className="pointer-events-none absolute top-[20%] -left-[2.5px] h-6 w-[2.5px] rounded-l-sm bg-[#d2dfee] shadow-[inset_1px_0_0_#ffffff]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[30%] -left-[2px] h-10 w-[2px] rounded-l-sm bg-[#64748b]/65"
+          className="pointer-events-none absolute top-[30%] -left-[2.5px] h-10 w-[2.5px] rounded-l-sm bg-[#d2dfee] shadow-[inset_1px_0_0_#ffffff]"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-[26%] -right-[2px] h-12 w-[2px] rounded-r-sm bg-[#64748b]/65"
+          className="pointer-events-none absolute top-[26%] -right-[2.5px] h-12 w-[2.5px] rounded-r-sm bg-[#d2dfee] shadow-[inset_-1px_0_0_#ffffff]"
         />
 
-        {/* Inner Crisp OLED Screen Container */}
-        <div className="relative overflow-hidden rounded-[1.92rem] bg-[#dbeafe] sm:rounded-[2.12rem]">
+        {/* Inner Crisp Screen Container */}
+        <div className="relative overflow-hidden rounded-[1.92rem] bg-white ring-1 ring-[#dce9f6] sm:rounded-[2.1rem]">
           {/* Subtle Top Speaker Micro-Slit */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-1/2 z-20 h-[3px] w-10 -translate-x-1/2 rounded-full bg-black/18"
+            className="pointer-events-none absolute top-1.5 left-1/2 z-20 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#94a3b8]/35"
           />
 
           <img
