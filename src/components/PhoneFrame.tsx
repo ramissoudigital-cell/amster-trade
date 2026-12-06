@@ -1,0 +1,168 @@
+import { useEffect, useRef } from 'react'
+import type { FeatureSlug } from '../data/featureCatalog'
+import { canHover, createSpring, type SpringInstance } from '../lib/spring'
+
+export interface AppScreenItem {
+  id: string
+  tab: string
+  title: string
+  caption: string
+  src: string
+  slug: FeatureSlug
+}
+
+export const CORE_APP_SCREENS: readonly AppScreenItem[] = [
+  {
+    id: 'home',
+    tab: 'Accueil',
+    title: 'Accueil & Explorateur Multi-Actifs',
+    caption: 'Solde global en temps réel, filtres Crypto / Forex / Actions et listes personnalisées.',
+    src: './screens/home-dashboard.png',
+    slug: 'simulator-overview',
+  },
+  {
+    id: 'news',
+    tab: 'News',
+    title: 'Actualités Financières en Direct',
+    caption: 'Flux Crypto, Forex, Actions, IA et Communauté avec compteurs et favoris Read Later.',
+    src: './screens/news.png',
+    slug: 'explorer-live-news',
+  },
+  {
+    id: 'trade',
+    tab: 'Trade',
+    title: 'Terminal Graphique & Positions',
+    caption: 'Cotations temps réel, unités de temps rapides (1m, 5m, 15m, 30m…), plein écran et passage d’ordres.',
+    src: './screens/trade-chart.png',
+    slug: 'terminal-34-styles',
+  },
+  {
+    id: 'wallet',
+    tab: 'Wallet',
+    title: 'Portefeuille Démo Rechargeable',
+    caption: 'Courbe de progression depuis 10 000 $, gains/pertes clôturés et ajout instantané de fonds démo.',
+    src: './screens/wallet.png',
+    slug: 'wallet-10k-card',
+  },
+  {
+    id: 'profile',
+    tab: 'Profil',
+    title: 'Mon Compte, Parrainage & Avantages',
+    caption: 'Gestion du profil, alertes & signaux, thème clair/sombre, parrainage, récompenses et Ma Carte.',
+    src: './screens/profile-account.png',
+    slug: 'amster-card-rewards',
+  },
+]
+
+export const SCREEN_BY_SLUG: Partial<Record<FeatureSlug, AppScreenItem>> = {
+  'simulator-overview': CORE_APP_SCREENS[0],
+  'explorer-live-news': CORE_APP_SCREENS[1],
+  'terminal-34-styles': CORE_APP_SCREENS[2],
+  'orders-long-short': CORE_APP_SCREENS[2],
+  'wallet-10k-card': CORE_APP_SCREENS[3],
+  'amster-card-rewards': CORE_APP_SCREENS[4],
+  'security-11-settings': CORE_APP_SCREENS[4],
+}
+
+export function PhoneFrame({
+  src,
+  alt,
+  className = '',
+  elevated = false,
+  interactive = true,
+  onClick,
+}: {
+  src: string
+  alt: string
+  className?: string
+  elevated?: boolean
+  interactive?: boolean
+  onClick?: () => void
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const spRef = useRef<SpringInstance<{ y: number; scale: number }> | null>(null)
+
+  useEffect(() => {
+    if (!interactive) return
+    const sp = createSpring({ y: 0, scale: 1 }, { tension: 260, friction: 22 }, (v) => {
+      if (wrapRef.current) {
+        wrapRef.current.style.transform = `translateY(${v.y}px) scale(${v.scale})`
+      }
+    })
+    spRef.current = sp
+    return () => sp.stop()
+  }, [interactive])
+
+  return (
+    <div
+      ref={wrapRef}
+      onClick={onClick}
+      onMouseEnter={() => interactive && canHover() && spRef.current?.set({ y: -8, scale: 1.02 })}
+      onMouseLeave={() => interactive && canHover() && spRef.current?.set({ y: 0, scale: 1 })}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+      className={`group relative select-none will-change-transform ${onClick ? 'cursor-pointer' : ''} ${className}`}
+    >
+      {/* Soft Sky-Blue Studio Halo Behind Elevated Phone */}
+      {elevated && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-4 -z-10 rounded-[3rem] bg-linear-to-b from-[#38bdf8]/28 via-[#C8DFFC]/22 to-transparent blur-2xl"
+        />
+      )}
+
+      {/* Sculpted Titanium / Obsidian Slim Hardware Bezel */}
+      <div
+        className={`relative rounded-[2.25rem] bg-linear-to-b from-[#1e2433] via-[#0d111a] to-[#080b12] p-[6px] sm:rounded-[2.5rem] sm:p-[7.5px] ${
+          elevated
+            ? 'shadow-[0_34px_80px_-16px_rgba(15,23,42,0.36),0_12px_30px_-8px_rgba(14,165,233,0.22),0_0_0_1px_rgba(56,189,248,0.45)]'
+            : 'shadow-[0_24px_56px_-16px_rgba(15,23,42,0.24),0_6px_18px_-6px_rgba(15,23,42,0.12),0_0_0_1px_rgba(203,213,225,0.55)]'
+        }`}
+      >
+        {/* Subtle Left & Right Titanium Hardware Buttons */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[20%] -left-[2px] h-6 w-[2px] rounded-l-sm bg-[#64748b]/65"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[30%] -left-[2px] h-10 w-[2px] rounded-l-sm bg-[#64748b]/65"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[26%] -right-[2px] h-12 w-[2px] rounded-r-sm bg-[#64748b]/65"
+        />
+
+        {/* Inner Crisp OLED Screen Container */}
+        <div className="relative overflow-hidden rounded-[1.92rem] bg-[#dbeafe] sm:rounded-[2.12rem]">
+          {/* Subtle Top Speaker Micro-Slit */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1.5 left-1/2 z-20 h-[3px] w-10 -translate-x-1/2 rounded-full bg-black/18"
+          />
+
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-full object-cover"
+          />
+
+          {/* Subtle Diagonal Glass Specular Reflection */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/[0.04] to-white/[0.16] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}

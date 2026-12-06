@@ -1,5 +1,6 @@
 import type { PageRoute } from '../App'
 import { ArrowRightIcon, ArrowUpRightIcon, LogoMark } from '../components/Icons'
+import { PhoneFrame, SCREEN_BY_SLUG } from '../components/PhoneFrame'
 import { Eyebrow, GooglePlayButton } from '../components/Primitives'
 import { FEATURE_CATALOG, type FeatureSlug } from '../data/featureCatalog'
 
@@ -15,39 +16,58 @@ export function FeatureDetailPage({
   onNavigatePage: (page: PageRoute) => void
 }) {
   const data = FEATURE_CATALOG[slug] ?? FEATURE_CATALOG['simulator-overview']
+  const matchedScreen = SCREEN_BY_SLUG[slug]
 
   return (
     <section aria-label={data.title} className="bg-white pb-16 sm:pb-24">
-      {/* Solo Hero */}
-      <div className="solo-cyclorama rounded-b-[1.5rem] pt-22 pb-12 sm:rounded-b-card sm:pt-34 sm:pb-22">
-        <div className="shell flex flex-col items-start gap-4 px-4 sm:gap-5 sm:px-8">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/85 px-4 py-2 text-xs font-semibold text-[#111111] shadow-xs backdrop-blur-md transition-colors hover:border-accent"
-          >
-            <span aria-hidden="true">←</span> Retour
-          </button>
+      {/* Solo Hero (2-column with real app PhoneFrame when matchedScreen is available) */}
+      <div className="solo-cyclorama rounded-b-[1.5rem] pt-22 pb-12 sm:rounded-b-card sm:pt-32 sm:pb-20">
+        <div className="shell grid grid-cols-1 items-center gap-10 px-4 sm:px-8 lg:grid-cols-12">
+          <div className={`flex flex-col items-start gap-4 sm:gap-5 ${matchedScreen ? 'lg:col-span-7 xl:col-span-8' : 'lg:col-span-12'}`}>
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex items-center gap-2 rounded-full border border-white/85 bg-white/85 px-4 py-2 text-xs font-semibold text-[#111111] shadow-xs backdrop-blur-md transition-colors hover:border-accent"
+            >
+              <span aria-hidden="true">←</span> Retour
+            </button>
 
-          <Eyebrow live>{data.category}</Eyebrow>
+            <Eyebrow live>{data.category}</Eyebrow>
 
-          <h1 className="max-w-[24ch] text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#111111] sm:text-5xl lg:text-[3.85rem]">
-            {data.title}
-          </h1>
+            <h1 className="max-w-[24ch] text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] text-[#111111] sm:text-5xl lg:text-[3.55rem]">
+              {data.title}
+            </h1>
 
-          <p className="max-w-3xl text-sm leading-relaxed text-[#111111]/74 sm:text-lg">{data.subtitle}</p>
+            <p className="max-w-3xl text-sm leading-relaxed text-[#111111]/74 sm:text-lg">{data.subtitle}</p>
 
-          <div className="mt-1 flex flex-wrap gap-2 sm:mt-2 sm:gap-2.5">
-            {data.pills.map((pill) => (
-              <span
-                key={pill}
-                className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-3.5 py-1.5 text-xs font-semibold text-[#111111] sm:px-4 sm:py-2"
-              >
-                <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent-deep" />
-                {pill}
-              </span>
-            ))}
+            <div className="mt-1 flex flex-wrap gap-2 sm:mt-2 sm:gap-2.5">
+              {data.pills.map((pill) => (
+                <span
+                  key={pill}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/90 bg-white/88 px-3.5 py-1.5 text-xs font-semibold text-[#111111] sm:px-4 sm:py-2"
+                >
+                  <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-accent-deep" />
+                  {pill}
+                </span>
+              ))}
+            </div>
           </div>
+
+          {matchedScreen && (
+            <div className="flex flex-col items-center justify-center lg:col-span-5 xl:col-span-4">
+              <div className="w-[13.5rem] sm:w-[15.5rem]">
+                <PhoneFrame
+                  src={matchedScreen.src}
+                  alt={`Aperçu mobile — ${matchedScreen.title}`}
+                  elevated
+                  interactive={false}
+                />
+              </div>
+              <span className="mt-3 rounded-full border border-white/85 bg-white/80 px-3.5 py-1 text-[11px] font-semibold text-[#0284c7] backdrop-blur-md">
+                Capture réelle · Onglet {matchedScreen.tab}
+              </span>
+            </div>
+          )}
         </div>
       </div>
 

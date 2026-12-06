@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { AppScreensShowcase } from './components/AppScreensShowcase'
 import { EcosystemSection } from './components/EcosystemSection'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
@@ -305,6 +306,7 @@ export default function App() {
           <AboutSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <CreateBand ready={homeReady} />
           <MarketsSection ready={homeReady} onOpenFeature={openFeaturePage} />
+          <AppScreensShowcase ready={homeReady} onOpenFeature={openFeaturePage} />
           <EcosystemSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <FeaturesSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <SignalMapSection ready={homeReady} onOpenFeature={openFeaturePage} />

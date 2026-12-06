@@ -4,6 +4,7 @@ import { GOOGLE_PLAY_URL, SOCIAL_URLS } from '../lib/constants'
 import { scrollToSection } from '../lib/scroll'
 import { canHover, createSpring, prefersReducedMotion, type SpringInstance } from '../lib/spring'
 import { ArrowRightIcon, ArrowUpRightIcon, CandlesIcon, CircleDotIcon, GlobeIcon, LogoMark, XIcon } from './Icons'
+import { PhoneFrame } from './PhoneFrame'
 import { Eyebrow, LineReveal, PillButton, Reveal, TagChip, WordReveal } from './Primitives'
 
 /* ============================================================================
@@ -70,21 +71,38 @@ export function AboutSection({
   return (
     <section id="about" className="bg-white">
       <div className="shell grid grid-cols-1 items-center gap-9 px-4 py-14 sm:gap-12 sm:px-8 sm:py-20 lg:grid-cols-2 lg:py-28">
-        {/* Left Column: Open whitespace + Giant Vertically Centered Globe */}
-        <div className="relative flex min-h-[11.5rem] flex-col items-start justify-between sm:min-h-[14rem] lg:min-h-[20rem]">
-          <GlobeIcon
+        {/* Left Column: Staggered Editorial Duo of Real AMSter-Trade App Screens */}
+        <div className="relative flex flex-col items-center justify-center py-2 lg:items-start">
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[9.5rem] text-accent/[0.16] sm:-left-4 sm:text-[16rem] lg:-left-6 lg:text-[20rem]"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8DFFC]/45 blur-3xl sm:h-80 sm:w-80"
           />
 
-          <Reveal ready={ready} y={12} className="relative z-10">
-            <Eyebrow>Simulateur de Trading AMSter-Trade</Eyebrow>
+          <Reveal ready={ready} y={24} className="relative z-10 flex items-center justify-center">
+            {/* Back Angled Screen: Portefeuille Simulation */}
+            <div className="w-[8.8rem] -translate-x-3 translate-y-4 -rotate-6 opacity-95 transition-transform duration-500 hover:z-30 hover:rotate-0 sm:w-[11.5rem] sm:-translate-x-5 lg:w-[12.25rem]">
+              <PhoneFrame
+                src="./screens/wallet.png"
+                alt="Portefeuille virtuel AMSter-Trade"
+                onClick={() => onOpenFeature('wallet-10k-card')}
+              />
+            </div>
+
+            {/* Front Elevated Screen: Accueil & Explorateur */}
+            <div className="z-20 -ml-7 w-[9.8rem] -translate-y-2 rotate-3 sm:-ml-10 sm:w-[12.75rem] lg:w-[13.5rem]">
+              <PhoneFrame
+                src="./screens/home-dashboard.png"
+                alt="Accueil et explorateur de marchés AMSter-Trade"
+                elevated
+                onClick={() => onOpenFeature('simulator-overview')}
+              />
+            </div>
           </Reveal>
 
-          <Reveal ready={ready} y={12} delay={100} className="relative z-10 flex items-center gap-3">
-            <GlobeIcon className="shrink-0 text-2xl text-accent-deep" />
-            <span className="max-w-[17rem] text-sm leading-[1.45] text-[#111111]/70">
-              Flux WebSocket temps réel + simulateur multi-actifs, capital démo de 10 000 $ et sync cloud sécurisée.
+          <Reveal ready={ready} y={12} delay={120} className="relative z-10 mt-6 flex items-center gap-2.5">
+            <GlobeIcon className="shrink-0 text-xl text-accent-deep" />
+            <span className="max-w-[20rem] text-xs leading-[1.45] text-[#111111]/68 sm:text-sm">
+              Aperçu réel de l&apos;application : explorateur en direct et portefeuille démo rechargeable.
             </span>
           </Reveal>
         </div>
