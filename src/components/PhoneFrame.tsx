@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import type { FeatureSlug } from '../data/featureCatalog'
 import { canHover, createSpring, type SpringInstance } from '../lib/spring'
 
@@ -185,6 +185,46 @@ export const SCREEN_BY_SLUG: Record<FeatureSlug, AppScreenItem> = {
   },
 }
 
+/**
+ * Helper to generate an SVG rounded-rectangle path (clockwise or counter-clockwise for evenodd cutouts).
+ */
+function roundedRectPath(x: number, y: number, w: number, h: number, r: number, ccw = false): string {
+  const rx = Math.min(r, w / 2, h / 2)
+  if (!ccw) {
+    return [
+      `M ${x + rx} ${y}`,
+      `H ${x + w - rx}`,
+      `A ${rx} ${rx} 0 0 1 ${x + w} ${y + rx}`,
+      `V ${y + h - rx}`,
+      `A ${rx} ${rx} 0 0 1 ${x + w - rx} ${y + h}`,
+      `H ${x + rx}`,
+      `A ${rx} ${rx} 0 0 1 ${x} ${y + h - rx}`,
+      `V ${y + rx}`,
+      `A ${rx} ${rx} 0 0 1 ${x + rx} ${y}`,
+      'Z',
+    ].join(' ')
+  }
+  return [
+    `M ${x + rx} ${y}`,
+    `A ${rx} ${rx} 0 0 0 ${x} ${y + rx}`,
+    `V ${y + h - rx}`,
+    `A ${rx} ${rx} 0 0 0 ${x + rx} ${y + h}`,
+    `H ${x + w - rx}`,
+    `A ${rx} ${rx} 0 0 0 ${x + w} ${y + h - rx}`,
+    `V ${y + rx}`,
+    `A ${rx} ${rx} 0 0 0 ${x + w - rx} ${y}`,
+    'Z',
+  ].join(' ')
+}
+
+// Precomputed concentric flagship hardware contours (viewBox 533 x 1138)
+// Outer Titanium: (7, 6, 519, 1126, r=82)
+// Glass Outer / Inner Titanium: (14.5, 13.5, 504, 1111, r=74.5)
+// Active OLED Display Aperture: (31, 31, 471, 1076, r=57)
+const TITANIUM_BAND_PATH = `${roundedRectPath(7, 6, 519, 1126, 82, false)} ${roundedRectPath(14.5, 13.5, 504, 1111, 74.5, true)}`
+const GLASS_BEZEL_PATH = `${roundedRectPath(14.5, 13.5, 504, 1111, 74.5, false)} ${roundedRectPath(31, 31, 471, 1076, 57, true)}`
+const SCREEN_APERTURE_PATH = roundedRectPath(31, 31, 471, 1076, 57, false)
+
 export function PhoneFrame({
   src,
   alt,
@@ -202,6 +242,8 @@ export function PhoneFrame({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const spRef = useRef<SpringInstance<{ y: number; scale: number }> | null>(null)
+  const rawId = useId()
+  const uid = rawId.replace(/[^a-zA-Z0-9_-]/g, '')
 
   useEffect(() => {
     if (!interactive) return
@@ -218,7 +260,7 @@ export function PhoneFrame({
     <div
       ref={wrapRef}
       onClick={onClick}
-      onMouseEnter={() => interactive && canHover() && spRef.current?.set({ y: -8, scale: 1.02 })}
+      onMouseEnter={() => interactive && canHover() && spRef.current?.set({ y: -8, scale: 1.022 })}
       onMouseLeave={() => interactive && canHover() && spRef.current?.set({ y: 0, scale: 1 })}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -230,59 +272,260 @@ export function PhoneFrame({
       }}
       className={`group relative select-none will-change-transform ${onClick ? 'cursor-pointer' : ''} ${className}`}
     >
-      {/* Soft Sky-Blue Studio Halo Behind Elevated Phone */}
+      {/* Ambient Studio Sky Halo + Grounded 3D Contact Shadow */}
       {elevated && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-[3rem] bg-linear-to-b from-[#38bdf8]/28 via-[#C8DFFC]/22 to-transparent blur-2xl"
+          className="pointer-events-none absolute -inset-5 -z-10 rounded-[3.2rem] bg-linear-to-b from-[#38bdf8]/30 via-[#0ea5e9]/16 to-transparent blur-2xl"
         />
       )}
 
-      {/* Sculpted Ceramic White / Silver-Pearl Slim Hardware Bezel */}
       <div
-        className={`relative rounded-[2.25rem] bg-linear-to-b from-white via-[#fafdff] to-[#edf4fc] p-[6px] sm:rounded-[2.5rem] sm:p-[8px] ${
+        className={`relative aspect-[533/1138] w-full ${
           elevated
-            ? 'shadow-[0_32px_72px_-16px_rgba(15,23,42,0.18),0_12px_30px_-8px_rgba(14,165,233,0.18),0_0_0_1px_rgba(186,214,242,0.9),inset_0_1.5px_1px_#ffffff]'
-            : 'shadow-[0_22px_50px_-16px_rgba(15,23,42,0.14),0_6px_18px_-6px_rgba(15,23,42,0.06),0_0_0_1px_rgba(212,226,242,0.95),inset_0_1.5px_1px_#ffffff]'
+            ? 'drop-shadow-[0_30px_52px_rgba(2,6,23,0.34)] drop-shadow-[0_10px_20px_rgba(2,6,23,0.22)]'
+            : 'drop-shadow-[0_20px_38px_rgba(2,6,23,0.26)] drop-shadow-[0_6px_14px_rgba(2,6,23,0.16)]'
         }`}
       >
-        {/* Subtle Left & Right Silver-White Hardware Buttons */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[20%] -left-[2.5px] h-6 w-[2.5px] rounded-l-sm bg-[#d2dfee] shadow-[inset_1px_0_0_#ffffff]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[30%] -left-[2.5px] h-10 w-[2.5px] rounded-l-sm bg-[#d2dfee] shadow-[inset_1px_0_0_#ffffff]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-[26%] -right-[2.5px] h-12 w-[2.5px] rounded-r-sm bg-[#d2dfee] shadow-[inset_-1px_0_0_#ffffff]"
-        />
-
-        {/* Inner Crisp Screen Container */}
-        <div className="relative overflow-hidden rounded-[1.92rem] bg-white ring-1 ring-[#dce9f6] sm:rounded-[2.1rem]">
-          {/* Subtle Top Speaker Micro-Slit */}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1.5 left-1/2 z-20 h-[3px] w-10 -translate-x-1/2 rounded-full bg-[#94a3b8]/35"
-          />
-
+        {/* Active OLED Display Viewport (473 x 1078 inside 533 x 1138) */}
+        <div
+          className="absolute overflow-hidden"
+          style={{
+            left: '5.6285%',
+            top: '2.6362%',
+            width: '88.7430%',
+            height: '94.7276%',
+            borderRadius: '12.05% / 5.29%',
+            background: 'linear-gradient(180deg, #BCD9FE 0%, #BFDCFF 14%, #E6F1FF 100%)',
+          }}
+        >
+          {/* Native 473 x 1024 App Capture seated cleanly beneath the 54-unit iOS Status Bar */}
           <img
             src={src}
             alt={alt}
             loading="lazy"
             decoding="async"
             draggable={false}
-            className="block h-auto w-full object-cover"
-          />
-
-          {/* Subtle Diagonal Glass Specular Reflection */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-linear-to-tr from-transparent via-white/[0.04] to-white/[0.16] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+            style={{
+              position: 'absolute',
+              left: 0,
+              bottom: 0,
+              width: '100%',
+              height: '94.9907%',
+            }}
+            className="block object-cover"
           />
         </div>
+
+        {/* Photorealistic Space Black Titanium Hardware Chassis & Dynamic Island Overlay */}
+        <svg
+          viewBox="0 0 533 1138"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        >
+          <defs>
+            {/* Anodized Space Black Titanium Diagonal Body Gradient */}
+            <linearGradient id={`ti-body-${uid}`} x1="0" y1="0" x2="533" y2="1138" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#525b6d" />
+              <stop offset="14%" stopColor="#262b35" />
+              <stop offset="36%" stopColor="#12141a" />
+              <stop offset="68%" stopColor="#090a0e" />
+              <stop offset="88%" stopColor="#181c24" />
+              <stop offset="100%" stopColor="#384050" />
+            </linearGradient>
+
+            {/* Outer Metallic Specular Rim Highlight */}
+            <linearGradient id={`ti-rim-${uid}`} x1="20" y1="10" x2="510" y2="1128" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#9aa5b8" stopOpacity="0.88" />
+              <stop offset="22%" stopColor="#4c5565" stopOpacity="0.55" />
+              <stop offset="55%" stopColor="#151820" stopOpacity="0.4" />
+              <stop offset="82%" stopColor="#2c3545" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#7dd3fc" stopOpacity="0.5" />
+            </linearGradient>
+
+            {/* Diamond-Cut Inner CNC Chamfer between Titanium Rail and Ceramic Shield Glass */}
+            <linearGradient id={`ti-chamfer-${uid}`} x1="510" y1="20" x2="25" y2="1115" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#687387" stopOpacity="0.55" />
+              <stop offset="45%" stopColor="#111319" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="#4f596b" stopOpacity="0.48" />
+            </linearGradient>
+
+            {/* Cylindrical 3D Side Button Shading */}
+            <linearGradient id={`ti-btn-v-${uid}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#566073" />
+              <stop offset="18%" stopColor="#2a303b" />
+              <stop offset="55%" stopColor="#0e1015" />
+              <stop offset="85%" stopColor="#232833" />
+              <stop offset="100%" stopColor="#495264" />
+            </linearGradient>
+
+            {/* Sapphire Front Camera Lens Optical Multi-Coating */}
+            <radialGradient id={`cam-lens-${uid}`} cx="38%" cy="35%" r="65%">
+              <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.65" />
+              <stop offset="42%" stopColor="#1e3a8a" stopOpacity="0.55" />
+              <stop offset="78%" stopColor="#070b14" stopOpacity="0.98" />
+              <stop offset="100%" stopColor="#030508" />
+            </radialGradient>
+
+            {/* Subtle Diagonal Studio Softbox Glass Reflection */}
+            <linearGradient id={`glass-sheen-${uid}`} x1="30" y1="25" x2="365" y2="560" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.16" />
+              <stop offset="36%" stopColor="#ffffff" stopOpacity="0.045" />
+              <stop offset="68%" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+
+            <clipPath id={`screen-clip-${uid}`}>
+              <path d={SCREEN_APERTURE_PATH} />
+            </clipPath>
+
+            <clipPath id={`ti-clip-${uid}`}>
+              <path d={TITANIUM_BAND_PATH} clipRule="evenodd" />
+            </clipPath>
+          </defs>
+
+          {/* 1. Sculpted 3D Hardware Side Buttons (Left: Action + Vol Up/Down | Right: Power + Camera Control) */}
+          <g>
+            {/* Action Button */}
+            <rect x="2" y="198" width="5.5" height="38" rx="2.4" fill={`url(#ti-btn-v-${uid})`} stroke="#3b4352" strokeWidth="0.6" />
+            {/* Volume Up */}
+            <rect x="2" y="268" width="5.5" height="74" rx="2.4" fill={`url(#ti-btn-v-${uid})`} stroke="#3b4352" strokeWidth="0.6" />
+            {/* Volume Down */}
+            <rect x="2" y="360" width="5.5" height="74" rx="2.4" fill={`url(#ti-btn-v-${uid})`} stroke="#3b4352" strokeWidth="0.6" />
+            {/* Side Power Button */}
+            <rect x="525.5" y="294" width="5.5" height="108" rx="2.4" fill={`url(#ti-btn-v-${uid})`} stroke="#3b4352" strokeWidth="0.6" />
+            {/* Flush Camera Control Capacitive Button */}
+            <rect x="525.5" y="668" width="4.2" height="78" rx="1.8" fill="#171a22" stroke="#363e4d" strokeWidth="0.6" />
+          </g>
+
+          {/* 2. Native iOS Status Bar + Dynamic Island + Soft Glass Reflection inside Screen Aperture */}
+          <g clipPath={`url(#screen-clip-${uid})`}>
+            {/* Left iOS Clock (9:41) */}
+            <text
+              x="108"
+              y="66"
+              textAnchor="middle"
+              fill="#0c1220"
+              fontFamily="Onest, -apple-system, BlinkMacSystemFont, sans-serif"
+              fontSize="20.5"
+              fontWeight="700"
+              letterSpacing="-0.4"
+            >
+              9:41
+            </text>
+
+            {/* Center Apple Dynamic Island Pill (199.5..333.5, y=42..76) */}
+            <rect x="199.5" y="41.5" width="134" height="35" rx="17.5" fill="#040507" />
+            <rect
+              x="200"
+              y="42"
+              width="133"
+              height="34"
+              rx="17"
+              stroke="#ffffff"
+              strokeOpacity="0.08"
+              strokeWidth="0.9"
+            />
+
+            {/* Dynamic Island TrueDepth IR Module (Left) */}
+            <circle cx="226" cy="59" r="6.2" fill="#0b0e15" />
+            <circle cx="226" cy="59" r="3.2" fill="#131826" />
+
+            {/* Dynamic Island Sapphire Front Camera Lens (Right) */}
+            <circle cx="312.5" cy="59" r="8.2" fill="#0c1018" stroke="#1b2232" strokeWidth="0.8" />
+            <circle cx="312.5" cy="59" r="5.5" fill={`url(#cam-lens-${uid})`} />
+            <circle cx="310.7" cy="57.2" r="1.45" fill="#bae6fd" fillOpacity="0.88" />
+            <circle cx="314.3" cy="60.9" r="0.85" fill="#38bdf8" fillOpacity="0.55" />
+
+            {/* Right iOS Status Icons: Cellular Bars + Wi-Fi + Battery */}
+            <g fill="#0c1220">
+              {/* 4 Cellular Signal Bars */}
+              <rect x="366" y="61" width="3.4" height="5.5" rx="1.2" />
+              <rect x="371.6" y="58" width="3.4" height="8.5" rx="1.2" />
+              <rect x="377.2" y="54.8" width="3.4" height="11.7" rx="1.2" />
+              <rect x="382.8" y="51.5" width="3.4" height="15" rx="1.2" />
+
+              {/* Wi-Fi Symbol */}
+              <path d="M406.5 64.2a2.05 2.05 0 1 0 0 4.1 2.05 2.05 0 0 0 0-4.1Z" />
+              <path
+                d="M401.6 61.1a6.9 6.9 0 0 1 9.8 0"
+                stroke="#0c1220"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+              <path
+                d="M398.1 57.5a11.8 11.8 0 0 1 16.8 0"
+                stroke="#0c1220"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+              />
+
+              {/* iOS Battery Outline + Fill + Cap */}
+              <rect
+                x="422.5"
+                y="52.5"
+                width="26"
+                height="13.2"
+                rx="3.8"
+                fill="none"
+                stroke="#0c1220"
+                strokeOpacity="0.42"
+                strokeWidth="1.4"
+              />
+              <rect x="424.7" y="54.7" width="19.8" height="8.8" rx="2.1" />
+              <path d="M450.2 56.7c1.1 0.35 1.8 1.25 1.8 2.4s-0.7 2.05-1.8 2.4v-4.8Z" fillOpacity="0.45" />
+            </g>
+
+            {/* Subtle Curved Glass Softbox Specular Reflection */}
+            <path d="M31 31 H395 L145 640 H31 Z" fill={`url(#glass-sheen-${uid})`} />
+
+            {/* Subtle iOS Home Indicator Pill */}
+            <rect x="192.5" y="1095" width="148" height="4.8" rx="2.4" fill="#0f172a" fillOpacity="0.22" />
+          </g>
+
+          {/* 3. Pitch-Black Ceramic Shield Glass Bezel */}
+          <path d={GLASS_BEZEL_PATH} fill="#040508" fillRule="evenodd" />
+
+          {/* Ultra-fine OLED Aperture Edge Catchlight */}
+          <path d={SCREEN_APERTURE_PATH} stroke="#ffffff" strokeOpacity="0.11" strokeWidth="1" />
+
+          {/* 4. Brushed Space Black Titanium Outer Chassis Band */}
+          <path d={TITANIUM_BAND_PATH} fill={`url(#ti-body-${uid})`} fillRule="evenodd" />
+
+          {/* Dielectric Antenna Isolation Bands across Titanium Frame */}
+          <g clipPath={`url(#ti-clip-${uid})`} fill="#050608" fillOpacity="0.82">
+            <rect x="5" y="132" width="14" height="3.6" />
+            <rect x="514" y="132" width="14" height="3.6" />
+            <rect x="5" y="998" width="14" height="3.6" />
+            <rect x="514" y="998" width="14" height="3.6" />
+            <rect x="418" y="4" width="3.6" height="12" />
+            <rect x="111" y="1122" width="3.6" height="12" />
+          </g>
+
+          {/* Recessed Top Acoustic Speaker Micro-Slit */}
+          <rect
+            x="224.5"
+            y="17.5"
+            width="84"
+            height="4.2"
+            rx="2.1"
+            fill="#11141c"
+            stroke="#272d3a"
+            strokeWidth="0.7"
+          />
+
+          {/* 5. Precision CNC Diamond-Cut Inner Chamfer & Outer Metallic Rim Highlights */}
+          <path
+            d={roundedRectPath(14.5, 13.5, 504, 1111, 74.5, false)}
+            stroke={`url(#ti-chamfer-${uid})`}
+            strokeWidth="1.25"
+          />
+          <path
+            d={roundedRectPath(7.75, 6.75, 517.5, 1124.5, 81.25, false)}
+            stroke={`url(#ti-rim-${uid})`}
+            strokeWidth="1.5"
+          />
+        </svg>
       </div>
     </div>
   )
