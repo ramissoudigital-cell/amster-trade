@@ -1,7 +1,7 @@
 import type { PageRoute } from '../App'
 import { ArrowRightIcon, ArrowUpRightIcon, LogoMark } from '../components/Icons'
 import { PhoneFrame, SCREEN_BY_SLUG } from '../components/PhoneFrame'
-import { Eyebrow, GooglePlayButton } from '../components/Primitives'
+import { Eyebrow, GooglePlayButton, Reveal } from '../components/Primitives'
 import { FEATURE_CATALOG, type FeatureSlug } from '../data/featureCatalog'
 
 export function FeatureDetailPage({
@@ -60,16 +60,21 @@ export function FeatureDetailPage({
           </div>
 
           {matchedScreen && (
-            <div className="flex flex-col items-center justify-center lg:col-span-5 xl:col-span-4">
-              <div className="w-[13.5rem] sm:w-[15.5rem]">
+            <div className="flex flex-col items-center justify-center py-3 lg:col-span-5 xl:col-span-4">
+              <div className="w-[13.25rem] sm:w-[15rem]">
                 <PhoneFrame
                   src={matchedScreen.src}
                   alt={`Aperçu mobile — ${matchedScreen.title}`}
                   elevated
-                  interactive={false}
+                  tilt={4.5}
+                  rotateY={-11}
+                  rotateX={3}
+                  float
+                  floatPhase={0.8}
+                  parallax={14}
                 />
               </div>
-              <span className="mt-3 rounded-full border border-white/85 bg-white/85 px-3.5 py-1 text-[11px] font-semibold text-[#0284c7] shadow-xs backdrop-blur-md">
+              <span className="mt-5 rounded-full border border-white/85 bg-white/85 px-3.5 py-1 text-[11px] font-semibold text-[#0284c7] shadow-xs backdrop-blur-md">
                 Capture réelle · {matchedScreen.tab}
               </span>
             </div>
@@ -107,72 +112,77 @@ export function FeatureDetailPage({
               const canJump = Boolean(block.screen.targetSlug && block.screen.targetSlug !== slug)
 
               return (
-                <article
-                  key={block.code}
-                  className="grid grid-cols-1 items-center gap-7 rounded-[1.5rem] border border-[#dce9f5] bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.05)] sm:rounded-card sm:p-8 md:col-span-2 lg:grid-cols-12 lg:gap-10 lg:p-10"
-                >
-                  {/* Text Explanation Column */}
-                  <div className={`flex flex-col justify-between lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="rounded-full border border-[#d8eaf8] bg-[#f0f8ff] px-3 py-1 font-mono text-xs font-bold text-[#0284c7]">
-                          {block.code}
-                        </span>
-                        <LogoMark className="text-lg text-[#0a0a0a]/80" />
+                <Reveal key={block.code} ready y={28} className="md:col-span-2">
+                  <article className="grid grid-cols-1 items-center gap-7 rounded-[1.5rem] border border-[#dce9f5] bg-white p-6 shadow-[0_14px_40px_rgba(15,23,42,0.05)] sm:rounded-card sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
+                    {/* Text Explanation Column */}
+                    <div className={`flex flex-col justify-between lg:col-span-7 ${isReversed ? 'lg:order-2' : 'lg:order-1'}`}>
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="rounded-full border border-[#d8eaf8] bg-[#f0f8ff] px-3 py-1 font-mono text-xs font-bold text-[#0284c7]">
+                            {block.code}
+                          </span>
+                          <LogoMark className="text-lg text-[#0a0a0a]/80" />
+                        </div>
+
+                        <h3 className="mt-4 text-xl font-bold tracking-[-0.015em] text-[#0a0a0a] sm:text-2xl lg:text-[1.65rem]">
+                          {block.title}
+                        </h3>
+                        <p className="mt-3 text-sm leading-relaxed text-[#111111]/70 sm:text-base">{block.desc}</p>
+
+                        <ul className="mt-5 flex flex-col gap-3 border-t border-[#ebf2f9] pt-5 text-xs leading-relaxed text-[#111111]/85 sm:text-sm">
+                          {block.bullets.map((b) => (
+                            <li key={b} className="flex items-start gap-2.5">
+                              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-deep" />
+                              <span>{b}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
 
-                      <h3 className="mt-4 text-xl font-bold tracking-[-0.015em] text-[#0a0a0a] sm:text-2xl lg:text-[1.65rem]">
-                        {block.title}
-                      </h3>
-                      <p className="mt-3 text-sm leading-relaxed text-[#111111]/70 sm:text-base">{block.desc}</p>
-
-                      <ul className="mt-5 flex flex-col gap-3 border-t border-[#ebf2f9] pt-5 text-xs leading-relaxed text-[#111111]/85 sm:text-sm">
-                        {block.bullets.map((b) => (
-                          <li key={b} className="flex items-start gap-2.5">
-                            <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent-deep" />
-                            <span>{b}</span>
-                          </li>
-                        ))}
-                      </ul>
+                      {canJump && block.screen.targetSlug && (
+                        <div className="mt-6 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => onSelectFeature(block.screen!.targetSlug!)}
+                            className="inline-flex items-center gap-2 rounded-full border border-[#d6e7f7] bg-[#f6faff] px-4 py-2 text-xs font-semibold text-[#0284c7] transition-all hover:border-accent hover:bg-[#eaf4ff]"
+                          >
+                            <span>Ouvrir la fiche complète de ce module</span>
+                            <ArrowRightIcon />
+                          </button>
+                        </div>
+                      )}
                     </div>
 
-                    {canJump && block.screen.targetSlug && (
-                      <div className="mt-6 pt-1">
-                        <button
-                          type="button"
-                          onClick={() => onSelectFeature(block.screen!.targetSlug!)}
-                          className="inline-flex items-center gap-2 rounded-full border border-[#d6e7f7] bg-[#f6faff] px-4 py-2 text-xs font-semibold text-[#0284c7] transition-all hover:border-accent hover:bg-[#eaf4ff]"
-                        >
-                          <span>Ouvrir la fiche complète de ce module</span>
-                          <ArrowRightIcon />
-                        </button>
+                    {/* Respective App Screenshot in 3D Tilted & Levitating Black Titanium PhoneFrame */}
+                    <div
+                      className={`flex flex-col items-center justify-center rounded-[1.35rem] border border-[#e3eef9] bg-linear-to-b from-[#f0f7ff] via-[#f8fbff] to-white px-5 py-9 sm:px-8 sm:py-10 lg:col-span-5 ${
+                        isReversed ? 'lg:order-1' : 'lg:order-2'
+                      }`}
+                    >
+                      <div className="w-[12.25rem] sm:w-[13.75rem]">
+                        <PhoneFrame
+                          src={block.screen.src}
+                          alt={`Capture mobile — ${block.title}`}
+                          elevated
+                          tilt={isReversed ? 4.5 : -4.5}
+                          rotateY={isReversed ? 11 : -11}
+                          rotateX={3}
+                          float
+                          floatPhase={isReversed ? 2.4 : 0.7}
+                          parallax={isReversed ? -14 : 14}
+                          onClick={
+                            canJump && block.screen.targetSlug
+                              ? () => onSelectFeature(block.screen!.targetSlug!)
+                              : undefined
+                          }
+                        />
                       </div>
-                    )}
-                  </div>
-
-                  {/* Respective App Screenshot in Ceramic White PhoneFrame */}
-                  <div
-                    className={`flex flex-col items-center justify-center rounded-[1.35rem] border border-[#e3eef9] bg-linear-to-b from-[#f2f8ff] via-[#f9fcff] to-white px-5 py-7 sm:px-8 sm:py-8 lg:col-span-5 ${
-                      isReversed ? 'lg:order-1' : 'lg:order-2'
-                    }`}
-                  >
-                    <div className="w-[12.25rem] sm:w-[13.75rem]">
-                      <PhoneFrame
-                        src={block.screen.src}
-                        alt={`Capture mobile — ${block.title}`}
-                        elevated
-                        onClick={
-                          canJump && block.screen.targetSlug
-                            ? () => onSelectFeature(block.screen!.targetSlug!)
-                            : undefined
-                        }
-                      />
+                      <span className="mt-5 rounded-full border border-[#dceaf8] bg-white px-3.5 py-1 text-center text-[11px] font-semibold text-[#0284c7] shadow-2xs">
+                        {block.screen.label}
+                      </span>
                     </div>
-                    <span className="mt-4 rounded-full border border-[#dceaf8] bg-white px-3.5 py-1 text-center text-[11px] font-semibold text-[#0284c7] shadow-2xs">
-                      {block.screen.label}
-                    </span>
-                  </div>
-                </article>
+                  </article>
+                </Reveal>
               )
             }
 

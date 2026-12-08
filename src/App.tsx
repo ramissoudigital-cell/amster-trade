@@ -312,9 +312,9 @@ export default function App() {
           <AboutSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <CreateBand ready={homeReady} />
           <MarketsSection ready={homeReady} onOpenFeature={openFeaturePage} />
-          <AppScreensShowcase ready={homeReady} onOpenFeature={openFeaturePage} />
           <EcosystemSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <FeaturesSection ready={homeReady} onOpenFeature={openFeaturePage} />
+          <AppScreensShowcase ready={homeReady} onOpenFeature={openFeaturePage} />
           <SignalMapSection ready={homeReady} onOpenFeature={openFeaturePage} />
           <StatsSection ready={homeReady} />
         </div>

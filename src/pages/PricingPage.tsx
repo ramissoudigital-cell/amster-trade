@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRightIcon, LogoMark } from '../components/Icons'
+import { PhoneFrame } from '../components/PhoneFrame'
 import type { FeatureSlug } from '../data/featureCatalog'
 import { canHover, createSpring, type SpringInstance } from '../lib/spring'
 import { VoxelSeaBackdrop } from '../three/VoxelSeaBackdrop'
@@ -406,6 +407,81 @@ export function PricingPage({
                 onSelect={() => onOpenFeature(tier.slug)}
               />
             ))}
+          </div>
+
+          {/* 3D Angled Floating Trio of Unlocked AMSter+ App Screens Over the Rolling Voxel Sea */}
+          <div className="mx-auto mt-14 max-w-5xl sm:mt-20">
+            <div className="text-center">
+              <span className="inline-flex items-center gap-2 rounded-full border border-accent/35 bg-accent/12 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-accent backdrop-blur-md">
+                Aperçu Réel des Outils Débloqués
+              </span>
+              <h2 className="mt-3 text-2xl font-bold tracking-[-0.025em] text-white sm:text-4xl">
+                Du Multi-Actifs jusqu&apos;au Backtesting Auto-Tune IA.
+              </h2>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 items-center justify-items-center gap-10 py-4 md:grid-cols-3 md:gap-6">
+              {/* Starter Preview */}
+              <div className="flex flex-col items-center">
+                <div className="w-[12.25rem] sm:w-[13.25rem]">
+                  <PhoneFrame
+                    src="./screens/multi-asset-compare.png"
+                    alt="Starter — Comparaison Multi-Actifs"
+                    tilt={-8.5}
+                    rotateY={14}
+                    rotateX={4}
+                    float
+                    floatPhase={0.2}
+                    parallax={-14}
+                    onClick={() => onOpenFeature('plan-standard')}
+                  />
+                </div>
+                <span className="mt-5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
+                  Starter · Multi-Actifs &amp; 16 Styles
+                </span>
+              </div>
+
+              {/* Pro Preview (Center Elevated) */}
+              <div className="flex flex-col items-center md:-translate-y-4">
+                <div className="w-[13.25rem] sm:w-[14.5rem]">
+                  <PhoneFrame
+                    src="./screens/ai-screener.png"
+                    alt="Pro — Screener IA Avancé & SMC"
+                    elevated
+                    tilt={2.5}
+                    rotateY={-8}
+                    rotateX={3}
+                    float
+                    floatPhase={1.9}
+                    parallax={16}
+                    onClick={() => onOpenFeature('plan-pro')}
+                  />
+                </div>
+                <span className="mt-5 rounded-full border border-accent/45 bg-accent/18 px-3.5 py-1 text-[11px] font-bold text-accent-soft backdrop-blur-md">
+                  Pro ★ · Screener IA &amp; Scanner 2s
+                </span>
+              </div>
+
+              {/* Elite Preview */}
+              <div className="flex flex-col items-center">
+                <div className="w-[12.25rem] sm:w-[13.25rem]">
+                  <PhoneFrame
+                    src="./screens/ai-backtesting.png"
+                    alt="Elite — Backtesting IA Auto-Tune"
+                    tilt={8.5}
+                    rotateY={-14}
+                    rotateX={4}
+                    float
+                    floatPhase={3.5}
+                    parallax={-14}
+                    onClick={() => onOpenFeature('plan-institutional')}
+                  />
+                </div>
+                <span className="mt-5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-[11px] font-semibold text-white/90 backdrop-blur-md">
+                  Elite ★ · Signaux &amp; Backtesting IA
+                </span>
+              </div>
+            </div>
           </div>
 
           {/* Simulator Compliance & Transparency Strip */}

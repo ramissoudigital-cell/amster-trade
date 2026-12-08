@@ -71,29 +71,41 @@ export function AboutSection({
   return (
     <section id="about" className="bg-white">
       <div className="shell grid grid-cols-1 items-center gap-9 px-4 py-14 sm:gap-12 sm:px-8 sm:py-20 lg:grid-cols-2 lg:py-28">
-        {/* Left Column: Staggered Editorial Duo of Real AMSter-Trade App Screens */}
-        <div className="relative flex flex-col items-center justify-center py-2 lg:items-start">
+        {/* Left Column: Staggered 3D Angled & Levitating Duo of Real AMSter-Trade App Screens */}
+        <div className="relative flex flex-col items-center justify-center py-6 sm:py-8 lg:items-start">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C8DFFC]/45 blur-3xl sm:h-80 sm:w-80"
+            className="pointer-events-none absolute top-1/2 left-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-linear-to-tr from-[#C8DFFC]/55 via-[#bae6fd]/35 to-transparent blur-3xl sm:h-96 sm:w-96"
           />
 
-          <Reveal ready={ready} y={24} className="relative z-10 flex items-center justify-center">
-            {/* Back Angled Screen: Portefeuille Simulation */}
-            <div className="w-[8.8rem] -translate-x-3 translate-y-4 -rotate-6 opacity-95 transition-transform duration-500 hover:z-30 hover:rotate-0 sm:w-[11.5rem] sm:-translate-x-5 lg:w-[12.25rem]">
+          <Reveal ready={ready} y={28} className="relative z-10 flex items-center justify-center px-3 py-4 sm:px-6">
+            {/* Back Left Angled Screen: Portefeuille Simulation */}
+            <div className="relative z-10 w-[9rem] -translate-x-2 translate-y-5 transition-[z-index] duration-300 hover:z-30 sm:w-[11.75rem] sm:-translate-x-4 lg:w-[12.5rem]">
               <PhoneFrame
                 src="./screens/wallet.png"
                 alt="Portefeuille virtuel AMSter-Trade"
+                tilt={-9.5}
+                rotateY={14}
+                rotateX={4}
+                float
+                floatPhase={0}
+                parallax={-16}
                 onClick={() => onOpenFeature('wallet-10k-card')}
               />
             </div>
 
-            {/* Front Elevated Screen: Accueil & Explorateur */}
-            <div className="z-20 -ml-7 w-[9.8rem] -translate-y-2 rotate-3 sm:-ml-10 sm:w-[12.75rem] lg:w-[13.5rem]">
+            {/* Front Right Counter-Tilted Screen: Accueil & Explorateur */}
+            <div className="relative z-20 -ml-6 w-[10rem] -translate-y-3 sm:-ml-9 sm:w-[13rem] lg:w-[13.75rem]">
               <PhoneFrame
                 src="./screens/home-dashboard.png"
                 alt="Accueil et explorateur de marchés AMSter-Trade"
                 elevated
+                tilt={5}
+                rotateY={-12}
+                rotateX={3.5}
+                float
+                floatPhase={2.2}
+                parallax={16}
                 onClick={() => onOpenFeature('simulator-overview')}
               />
             </div>
@@ -101,8 +113,8 @@ export function AboutSection({
 
           <Reveal ready={ready} y={12} delay={120} className="relative z-10 mt-6 flex items-center gap-2.5">
             <GlobeIcon className="shrink-0 text-xl text-accent-deep" />
-            <span className="max-w-[20rem] text-xs leading-[1.45] text-[#111111]/68 sm:text-sm">
-              Aperçu réel de l&apos;application : explorateur en direct et portefeuille démo rechargeable.
+            <span className="max-w-[21rem] text-xs leading-[1.45] text-[#111111]/68 sm:text-sm">
+              Survolez ou cliquez sur un écran : explorateur multi-actifs et portefeuille démo en direct.
             </span>
           </Reveal>
         </div>
